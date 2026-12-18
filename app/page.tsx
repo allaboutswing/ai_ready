@@ -44,33 +44,59 @@ function Title({name,desc}:{name:string,desc:string}) {
 
 function Dashboard(){
   return <>
-    <Title name="AI-Ready Knowledge Dashboard" desc="비정형 업무자료를 신뢰 가능한 AI-Ready Knowledge로 전환하는 진행 현황입니다."/>
+    <Title name="AI-Ready Knowledge Dashboard" desc="진단·업무정의·표준화·현업승인·품질확정·구축요건 도출까지 PI 수행 전 과정을 관리합니다."/>
     <div className="grid kpis">{kpis.map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className={"kpi-value "+(a==="Critical Error"?"critical":"")}>{b}</div><div className={"kpi-foot "+(a==="Critical Error"?"up":"")}>{c}</div></div>)}</div>
-    <div className="grid two">
-      <div className="card"><div className="section-title">AI-Ready Workflow</div><div className="section-sub">문서 수집부터 승인 지식까지 End-to-End 처리 흐름</div>
-        <div className="workflow">{[["Intake","485 docs"],["Diagnosis","443 analyzed"],["Standardize","7 / 10"],["Validate","96.8%"],["Ontology","MVP"],["Approve","5 done"]].map((s,i)=><span key={s[0]} style={{display:"contents"}}><div className="step"><strong>{i+1}. {s[0]}</strong><span>{s[1]}</span></div>{i<5&&<div className="arrow">→</div>}</span>)}</div>
-      </div>
-      <div className="card"><div className="section-title">Knowledge Quality</div><div className="quality-score"><div className="ring"><b>96.8</b></div><div style={{flex:1}}>
-        <div className="metric"><span>Source Grounding</span><span className="status-pass">100% PASS</span></div>
-        <div className="metric"><span>Critical Value Match</span><span className="status-pass">100% PASS</span></div>
-        <div className="metric"><span>Ontology Conformance</span><span className="status-pass">100% PASS</span></div>
-      </div></div></div>
+    <div className="card" style={{marginBottom:16}}>
+      <div className="section-title">PI 수행 Workflow</div><div className="section-sub">본 사업 산출물 중심의 End-to-End 수행 흐름 · Ontology/KG는 후속 확장 검증으로 분리</div>
+      <div className="workflow">{[["Intake","자료 등록"],["Diagnosis","현황·중복·상충 진단"],["Define","업무 정의"],["Standardize","AI 매뉴얼 초안"],["Review","현업 수정·승인"],["Quality","품질 검증·확정"],["Requirements","구축 요건 도출"]].map((s,i)=><span key={s[0]} style={{display:"contents"}}><div className="step"><strong>{i+1}. {s[0]}</strong><span>{s[1]}</span></div>{i<6&&<div className="arrow">→</div>}</span>)}</div>
+      <div className="extension-strip"><span className="badge blue">후속 사업 확장 검증</span><b>Ontology → Knowledge Graph → Graph RAG / Agent</b><small>현 사업의 계약상 구축 대상이 아니라 확장 가능성을 검증·시연하는 영역</small></div>
     </div>
-    <div className="grid lower">
+    <div className="grid two">
       <div className="card"><div className="section-title">업무별 표준화 진행률</div>{[["WM 고객/계좌",92],["출납",86],["연금",74],["채권",61],["해외주식",43]].map(([n,v])=><div className="progress-row" key={n as string}><div className="progress-meta"><span>{n}</span><b>{v}%</b></div><div className="track"><div className="fill" style={{width:v+"%"}}/></div></div>)}</div>
-      <div className="card"><div className="section-title">AI 발견 주요 이슈</div><div className="issue"><span className="badge red">CRITICAL 2</span><strong style={{display:"block",marginTop:8}}>처리기한 불일치</strong><small>업무지침 A ↔ 기존 매뉴얼 B</small></div><div className="issue"><span className="badge amber">CONFLICT 5</span><strong style={{display:"block",marginTop:8}}>승인권자 기준 상충</strong><small>팀장 ↔ 본부장</small></div></div>
-      <div className="card"><div className="section-title">Agent Status</div>{[["Knowledge Standardizer","ACTIVE"],["Quality Validator","ACTIVE"],["Ontology Builder","MVP"],["Human Review","ACTIVE"],["Data Diagnosis","BETA"]].map(([n,s])=><div className="agent" key={n}><span>{n}</span><span className={"badge "+(s==="ACTIVE"?"green":s==="MVP"||s==="BETA"?"blue":"amber")}>{s}</span></div>)}</div>
+      <div className="card"><div className="section-title">현재 핵심 검토 이슈</div><div className="issue"><span className="badge red">CRITICAL</span><strong style={{display:"block",marginTop:8}}>처리기한 상충</strong><small>업무지침 3영업일 ↔ 기존 매뉴얼 5영업일</small></div><div className="issue"><span className="badge amber">REVIEW</span><strong style={{display:"block",marginTop:8}}>승인권자 확인 필요</strong><small>원문 근거와 시행일을 기준으로 현업 최종 판단 필요</small></div></div>
     </div>
   </>
 }
 
 function Intake(){return <><Title name="Knowledge Intake" desc="업무 문서 등록·분류·텍스트 추출 상태를 관리합니다."/><div className="card"><table className="table"><thead><tr><th>문서명</th><th>업무</th><th>유형</th><th>버전</th><th>분석상태</th></tr></thead><tbody>{[["연금업무지침.pdf","연금","PDF","v3.2","완료"],["WM매뉴얼.docx","WM","Word","v2.1","완료"],["업무공문_01.pdf","연금","Scan","-","처리중"]].map(r=><tr key={r[0]}>{r.map((c,i)=><td key={i}>{i===4?<span className={"badge "+(c==="완료"?"green":"blue")}>{c}</span>:c}</td>)}</tr>)}</tbody></table></div></>}
 
-function Standardize({onNext}:{onNext:(text:string)=>void}){const source="퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받아 처리한다.";return <><Title name="Standardization" desc="원문 근거와 추출 지식을 연결하여 표준 업무매뉴얼을 생성합니다."/><div className="panel-3"><div className="card source-box"><div className="section-title">Source Document</div><div className="source-text">퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 <b>3영업일 이내</b> 처리한다.<br/><br/>예외사항 발생 시 팀장 승인을 받아 처리한다.</div></div><div className="card source-box"><div className="section-title">Extracted Knowledge</div>{[["업무","퇴직연금 계좌이전"],["처리기한","3영업일"],["승인권자","팀장"],["Source","업무지침 p.17 ✓"]].map(([a,b])=><div className="field" key={a}><label>{a}</label><b>{b}</b></div>)}</div><div className="card source-box"><div className="section-title">Standard Manual</div><div className="manual"><b>1. 업무 개요</b><p>고객의 퇴직연금 계좌 이전 요청을 처리한다.</p><b>2. 처리 기준</b><p>3영업일 이내 처리하며 예외사항은 팀장 승인을 받는다.</p></div><div className="actions" style={{marginTop:16}}><button className="btn primary" onClick={()=>onNext(source)}>품질 검증으로 이동 →</button></div></div></div></>}
+function Standardize({onNext}:{onNext:(text:string)=>void}){
+  const source="퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받아 처리한다.";
+  return <><Title name="Standardization" desc="여러 원문을 비교하여 근거 추적 가능한 표준 업무매뉴얼 초안을 생성합니다."/>
+    <div className="card conflict-banner"><div><span className="badge amber">현업 확인 필요</span><h3>퇴직연금 계좌이전 · 처리기한 상충</h3><p>AI가 서로 다른 원문의 기준값을 자동 탐지했습니다. 승인 문서와 시행일 확인 후 현업 판단이 필요합니다.</p></div><b>3영업일 ↔ 5영업일</b></div>
+    <div className="panel-3">
+      <div className="card source-box"><div className="section-title">Source A · 업무지침 p.17</div><div className="source-text">퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 <b>3영업일 이내</b> 처리한다.<br/><br/>예외사항 발생 시 팀장 승인을 받아 처리한다.</div><div className="evidence-tag">최신 승인 문서 · 시행일 2026-10-01</div></div>
+      <div className="card source-box"><div className="section-title">Source B · 기존 매뉴얼 p.8</div><div className="source-text">계좌이전 접수 후 관련 확인 절차를 거쳐 <b>5영업일 이내</b> 처리한다.</div><div className="evidence-tag warning">구버전 후보 · 개정일 확인 필요</div><div className="section-title" style={{marginTop:20}}>AI Extracted Knowledge</div>{[["업무","퇴직연금 계좌이전"],["처리기한 후보","3영업일 / 5영업일"],["승인권자","팀장"],["상충 유형","Critical Value"]].map(([a,b])=><div className="field" key={a}><label>{a}</label><b>{b}</b></div>)}</div>
+      <div className="card source-box"><div className="section-title">Standard Manual Draft</div><div className="manual"><b>1. 업무 개요</b><p>고객의 퇴직연금 계좌 이전 요청을 처리한다.</p><b>2. 처리 기준</b><p><mark>3영업일 이내</mark> 처리를 우선안으로 제시하며, 기존 매뉴얼의 5영업일 기준은 현업 확인 대상으로 분리한다.</p><b>3. 예외 및 승인</b><p>예외사항 발생 시 팀장 승인을 받는다.</p></div><div className="actions" style={{marginTop:16}}><button className="btn">Word/Markdown Export</button><button className="btn primary" onClick={()=>onNext(source)}>현업 검토로 전달 →</button></div></div>
+    </div>
+  </>;
+}
 
-function Quality({onNext}:{onNext:()=>void}){const qs=[["Source Grounding","100%","PASS"],["Critical Value Match","100%","PASS"],["Completeness","98%","PASS"],["Ontology Conformance","100%","PASS"],["Relation Integrity","100%","PASS"],["Critical Error","0","PASS"]];return <><Title name="Quality Center" desc="지식과 온톨로지 품질을 함께 검증합니다."/><div className="grid quality-grid">{qs.map(([a,b,c])=><div className="card quality-item" key={a}><h3>{a}</h3><div className="big">{b}</div><div style={{marginTop:10}}><span className="badge green">{c}</span></div></div>)}</div><div className="actions" style={{marginTop:16}}><button className="btn primary" onClick={onNext}>PASS 지식 Ontology로 전달 →</button></div></>}
+function Quality({onNext}:{onNext:()=>void}){
+  const qs=[["근거 추적성","100%","PASS","문서·페이지·문장 근거 연결"],["핵심 기준값 일치","100%","PASS","금액·비율·기한·승인권자 대조"],["완전성","98%","PASS","필수 업무 항목 누락 검사"],["의미 보존","96%","PASS","원문 의미 왜곡 여부"],["일관성","95%","PASS","동일 업무 기준 표현 일치"],["상충 탐지","100%","PASS","문서 간 상충 식별 여부"],["재현성","97%","PASS","동일 조건 재실행 결과 안정성"]];
+  return <><Title name="Quality Center" desc="표준 업무매뉴얼 품질을 7개 측정 관점에서 검증하고 증적을 관리합니다."/>
+    <div className="demo-note">가상 데이터 기반 개선 화면 예시 · 최종 측정지표와 임계치는 발주사 협의 후 확정</div>
+    <div className="grid quality-grid">{qs.map(([a,b,s,d])=><button className="card quality-item quality-click" key={a}><h3>{a}</h3><div className="big">{b}</div><span className="badge green">{s}</span><p>{d}</p><small>클릭 시 검증 대상·측정 방법·오류 목록·원문 근거 확인</small></button>)}</div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">Ontology 기술 검증 지표</div><div className="section-sub">업무매뉴얼 품질검증과 분리된 후속 확장 검증 영역</div><div className="metric"><span>Ontology Conformance</span><span className="status-pass">98% PASS</span></div><div className="metric"><span>Relation Integrity</span><span className="status-pass">100% PASS</span></div></div>
+    <div className="actions" style={{marginTop:16}}><button className="btn primary" onClick={onNext}>품질 확정 후 구축요건 도출 →</button></div>
+  </>;
+}
 
-function Review(){return <><Title name="Review Center" desc="AI가 해결하지 않고 사람이 판단해야 하는 항목만 선별합니다."/><div className="card review-card"><span className="badge amber">CONFLICT</span><div><h3>퇴직연금 / 계좌이전</h3><p>처리기한 불일치: 3영업일 ↔ 5영업일</p></div><button className="btn primary">검토하기</button></div></>}
+function Review(){
+  const [selected,setSelected]=useState("deadline");
+  const [decision,setDecision]=useState("pending");
+  const issues:any={
+    deadline:{title:"처리기한 불일치",a:"3영업일",b:"5영업일",sourceA:"업무지침 v3.2 · p.17 · 시행 2026-10-01",sourceB:"기존 업무매뉴얼 v2.1 · p.8 · 시행일 확인 필요",recommend:"최신 승인 문서인 업무지침의 3영업일 기준을 우선안으로 제시합니다."},
+    approver:{title:"승인권자 확인",a:"팀장",b:"부서장",sourceA:"연금업무지침 · 예외 처리 절",sourceB:"과거 FAQ · 승인 절차",recommend:"규정성 문서를 우선하고 FAQ는 참고자료로 분류하는 안을 제시합니다."}
+  };
+  const x=issues[selected];
+  return <><Title name="Review Center" desc="AI가 상충·저신뢰 항목만 선별하여 현업의 검토 부담을 최소화합니다."/>
+    <div className="review-layout">
+      <div className="card"><div className="section-title">현업 확인 필요 목록</div>{[["deadline","CRITICAL","퇴직연금 계좌이전","처리기한 3일 ↔ 5일"],["approver","REVIEW","퇴직연금 예외처리","승인권자 팀장 ↔ 부서장"]].map(([id,s,t,d])=><button className={"review-list-item "+(selected===id?"active":"")} key={id} onClick={()=>{setSelected(id);setDecision("pending");}}><span className={"badge "+(s==="CRITICAL"?"red":"amber")}>{s}</span><b>{t}</b><small>{d}</small></button>)}</div>
+      <div className="card"><div className="section-title">검토 상세</div><h2>{x.title}</h2><div className="compare-grid"><div><label>원문 A</label><strong>{x.a}</strong><p>{x.sourceA}</p></div><div><label>원문 B</label><strong>{x.b}</strong><p>{x.sourceB}</p></div></div><div className="ai-recommend"><b>AI 검토 의견</b><p>{x.recommend}</p></div><label className="review-label">현업 의견</label><textarea className="ontology-input" defaultValue="최신 시행 문서를 기준으로 확정합니다."/><div className="actions" style={{marginTop:12}}><button className="btn" onClick={()=>setDecision("rejected")}>반려</button><button className="btn" onClick={()=>setDecision("edited")}>수정 후 승인</button><button className="btn primary" onClick={()=>setDecision("approved")}>승인</button></div>{decision!=="pending"&&<div className={"decision-box "+decision}>처리 결과: {decision==="approved"?"승인 완료":decision==="edited"?"수정 후 승인":"반려"}</div>}</div>
+    </div>
+  </>;
+}
 
 type OntologyHistoryItem = {
   id:string;
@@ -93,6 +119,25 @@ type OntologyResult = {
   attributes:{subject:string,predicate:string,value:string,normalizedValue:string,unit:string,evidence:string,confidence:number}[];
   validation:{conforms:boolean,checks:{rule:string,pass:boolean}[]};
   turtle:string;
+};
+
+
+const SAMPLE_ONTOLOGY:OntologyResult = {
+  workSummary:{business:"퇴직연금",subBusiness:"계좌관리",process:"계좌이전",task:"퇴직연금 계좌이전 처리",purpose:"고객의 퇴직연금 계좌 이전 요청을 정확한 기한 내 처리",trigger:"고객의 계좌이전 신청 접수",procedure:["신청 접수","요건 확인","계좌이전 처리","처리결과 안내"],conditions:["신청 정보 및 필수 서류 확인"],exceptions:["예외사항 발생 시 팀장 승인"],responsibleOrg:"연금업무팀",approver:"팀장",inputs:["계좌이전 신청"],outputs:["계좌이전 처리결과"],criticalValues:["처리기한 3영업일","예외 시 팀장 승인"]},
+  entities:[
+    {id:"business_retirement_pension",type:"Business",name:"퇴직연금",description:"퇴직연금 관련 업무영역",evidence:"퇴직연금 계좌 이전 요청",confidence:0.99},
+    {id:"task_account_transfer",type:"Task",name:"계좌이전 처리",description:"고객의 퇴직연금 계좌를 이전하는 업무",evidence:"계좌 이전 요청은 고객의 신청 접수 후 3영업일 이내 처리",confidence:0.98},
+    {id:"role_team_leader",type:"Role",name:"팀장",description:"예외사항 승인권자",evidence:"예외사항 발생 시 팀장 승인을 받아 처리",confidence:0.99},
+    {id:"doc_pension_manual",type:"Document",name:"연금업무지침 v3.2",description:"계좌이전 업무의 승인된 근거문서",evidence:"업무지침 p.17",confidence:1}
+  ],
+  relations:[
+    {subject:"task_account_transfer",predicate:"belongsTo",object:"business_retirement_pension",rationale:"계좌이전 업무는 퇴직연금 업무영역에 속함",evidence:"퇴직연금 계좌 이전",confidence:0.99},
+    {subject:"task_account_transfer",predicate:"approvedBy",object:"role_team_leader",rationale:"예외사항은 팀장 승인이 필요함",evidence:"예외사항 발생 시 팀장 승인을 받아 처리",confidence:0.99},
+    {subject:"task_account_transfer",predicate:"groundedIn",object:"doc_pension_manual",rationale:"업무 기준은 연금업무지침을 근거로 함",evidence:"연금업무지침 v3.2 p.17",confidence:1}
+  ],
+  attributes:[{subject:"task_account_transfer",predicate:"hasDeadline",value:"3영업일 이내",normalizedValue:"3",unit:"business_day",evidence:"3영업일 이내 처리",confidence:0.99}],
+  validation:{conforms:true,checks:[{rule:"Task must have source evidence",pass:true},{rule:"Approval-required task should have approver",pass:true},{rule:"Deadline should be normalized",pass:true}]},
+  turtle:"@prefix : <https://cj.ai-ready/ontology#> .\n:task_account_transfer a :Task ; :hasDeadline \"3\" ; :approvedBy :role_team_leader ; :groundedIn :doc_pension_manual ."
 };
 
 function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>void,initialText?:string}){
@@ -214,7 +259,7 @@ function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>
       setError("OpenAI API 호출 중 오류가 발생했습니다.");
     } finally { setLoading(false); }
   }
-  return <><Title name="Ontology Studio" desc="승인된 업무지식을 Entity·Relation·Constraint 구조로 변환합니다."/>
+  return <><Title name="Ontology Studio" desc="후속 구축을 위한 Ontology·Knowledge Graph 확장 가능성을 기술 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
     <div className="ontology-layout">
       <div className="card history-panel">
         <div className="section-title">최근 Ontology 분석</div>
@@ -257,7 +302,7 @@ function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>
         <div className="upload-row"><label className="btn file-btn">{uploading?"추출 중...":"PDF/DOCX/TXT 업로드"}<input type="file" accept=".pdf,.docx,.txt,.md,.csv,.json" onChange={e=>{const file=e.target.files?.[0];if(file) loadFile(file);}}/></label><span>{sourceName}</span></div>
         <textarea className="ontology-input" value={text} onChange={e=>setText(e.target.value)}/>
         {error&&<div className="api-error">{error}</div>}
-        <div className="actions" style={{marginTop:12}}><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");try{localStorage.removeItem("ai-ready:ontology:text");localStorage.removeItem("ai-ready:ontology:result");}catch{}}}>저장 결과 초기화</button></div>
+        <div className="actions" style={{marginTop:12}}><button className="btn" onClick={()=>{setText("퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받아 처리한다.");setSourceName("연금업무지침_v3.2.pdf");setResult(SAMPLE_ONTOLOGY);}}>사전 생성 샘플 보기</button><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");try{localStorage.removeItem("ai-ready:ontology:text");localStorage.removeItem("ai-ready:ontology:result");}catch{}}}>저장 결과 초기화</button></div>
       </div>
       <div className="card"><div className="section-title">Validation Summary</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"SHACL-like Validation PASS":"Validation REVIEW"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"PASS":"REVIEW"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
     </div>
@@ -361,13 +406,11 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 
 
 function DataDiagnosis(){
-  const rows=[["연금","126","PDF 68 · DOCX 41 · Scan 17","94%","중복 8건","양호"],["WM","104","PDF 51 · DOCX 46 · XLSX 7","91%","구버전 11건","검토"],["출납","82","PDF 43 · DOCX 34 · Scan 5","96%","중복 3건","양호"],["채권","91","PDF 55 · DOCX 31 · XLSX 5","88%","미분류 9건","검토"],["해외주식","82","PDF 39 · DOCX 36 · HTML 7","93%","링크오류 4건","양호"]];
-  return <><Title name="Data Diagnosis" desc="비정형 지식자산의 현황·품질·중복·노후도를 진단합니다."/>
-    <div className="grid kpis">{[["진단 문서","485","100% 인벤토리"],["텍스트 추출","443","91.3%"],["중복/유사","22","4.5%"],["구버전 후보","31","6.4%"],["미분류","9","우선 정비"]].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
-    <div className="grid two">
-      <div className="card"><div className="section-title">업무별 데이터 진단</div><table className="table"><thead><tr><th>업무</th><th>문서</th><th>구성</th><th>추출률</th><th>이슈</th><th>상태</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===5?<span className={"badge "+(v==="양호"?"green":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
-      <div className="card"><div className="section-title">AI-Ready 진단 항목</div>{[["문서 최신성","89%","정비대상 31건"],["텍스트 추출 가능성","91%","스캔/OCR 27건"],["중복 제거","95%","유사문서 22건"],["메타데이터 완전성","84%","소유부서 누락 18건"],["근거 추적성","78%","페이지/절 위치 보강 필요"]].map(([n,v,d])=><div className="progress-row" key={n}><div className="progress-meta"><span>{n}</span><b>{v}</b></div><div className="track"><div className="fill" style={{width:v}}/></div><div className="kpi-foot">{d}</div></div>)}</div>
-    </div>
+  const channels=[["WM게시판","86","게시글·첨부파일","최신성·첨부 중복","양호"],["Mi-Square","74","업무 게시판·문서","업무 분류·Owner","검토"],["그룹웨어","69","공문·결재문서","승인·시행일","양호"],["KMS","61","업무지식·매뉴얼","중복·구버전","검토"],["Confluence","58","페이지·첨부","페이지 관계·링크","양호"],["Jira","43","이슈·처리이력","Task 연결","양호"],["파일서버","72","PDF·DOCX·XLSX","중복·권한·OCR","검토"],["플로우","22","협업자료·첨부","최신성·Owner","검토"]];
+  return <><Title name="Data Diagnosis" desc="8개 정보채널의 비정형 지식자산을 진단하고 AI-Ready 적합성을 평가합니다."/>
+    <div className="grid kpis">{[["진단 문서","485","8개 정보채널"],["텍스트 추출","443","91.3%"],["중복/유사","22","상세 비교 대상"],["상충 후보","12","현업 확인 필요"],["OCR 필요","27","스캔 문서"]].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
+    <div className="card"><div className="section-title">정보채널별 진단 현황</div><table className="table"><thead><tr><th>채널</th><th>문서</th><th>주요 데이터</th><th>핵심 진단</th><th>상태</th></tr></thead><tbody>{channels.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===4?<span className={"badge "+(v==="양호"?"green":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+    <div className="grid two" style={{marginTop:16}}><div className="card"><div className="section-title">AI-Ready 적합성</div>{[["문서 최신성","89%"],["파싱/OCR 가능성","91%"],["메타데이터 완전성","84%"],["중복 제거 가능성","95%"],["근거 추적성","78%"]].map(([n,v])=><div className="progress-row" key={n}><div className="progress-meta"><span>{n}</span><b>{v}</b></div><div className="track"><div className="fill" style={{width:v}}/></div></div>)}</div><div className="card"><div className="section-title">진단 산출물</div>{["정보채널별 진단계획서","문서 인벤토리 및 분류 결과","중복·상충 문서 비교표","OCR·파싱 결과표","채널별 관리책임 진단","종합 진단결과서"].map((v,i)=><div className="deliverable" key={v}><span>{String(i+1).padStart(2,"0")}</span><b>{v}</b><span className="badge blue">생성 가능</span></div>)}</div></div>
   </>;
 }
 
@@ -395,21 +438,22 @@ function KnowledgeGovernance(){
 }
 
 function PlatformRequirements(){
-  const reqs=[["SR-01","통합 문서 수집","Confluence/Jira/파일/게시판 연계","Must","OPEN"],["SR-02","원문 근거 추적","문서·페이지·문장 단위 Grounding","Must","DEFINED"],["SR-03","Ontology/Graph","업무지식 관계 및 SPARQL 조회","Should","MVP"],["SR-04","LLM 연계","OpenAI 및 사내 LLM 교체 가능 구조","Must","DEFINED"],["SR-05","권한/감사","RBAC·접근이력·변경이력","Must","OPEN"],["SR-06","품질 Gate","Critical Error Zero 및 Review Workflow","Must","MVP"],["SR-07","Graph RAG","Vector+Graph Hybrid 검색","Should","ROADMAP"]];
-  return <><Title name="Platform Requirements" desc="AI-Ready 지식관리 플랫폼의 기능·비기능 요구사항을 구조화합니다."/>
-    <div className="grid kpis">{[["총 요구사항","37","기능 24 · 비기능 13"],["Must","22","59%"],["정의 완료","29","78%"],["Open Issue","8","Workshop 필요"],["PoC 대상","7","핵심 기능"]].map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{c}</div></div>)}</div>
-    <div className="card"><div className="section-title">핵심 요구사항</div><table className="table"><thead><tr><th>ID</th><th>요구사항</th><th>상세</th><th>우선순위</th><th>상태</th></tr></thead><tbody>{reqs.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="Must"?"red":"blue")}>{v}</span>:i===4?<span className={"badge "+(v==="DEFINED"||v==="MVP"?"green":v==="OPEN"?"amber":"blue")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+  const reqs=[["FR-001","통합 문서 수집","SR-01","Confluence/Jira/파일/게시판 연계","Must","DEFINED"],["FR-002","원문 근거 추적","SR-01","문서·페이지·문장 단위 Grounding","Must","DEFINED"],["FR-003","메타데이터 관리","GR-03 · SR-01","작성자·승인자·시행일·Owner","Must","DEFINED"],["FR-004","Ontology·Graph 확장","SR-03","후속 사업 확장 가능한 구조","Should","MVP"],["FR-005","LLM 연계","SR-01","OpenAI/사내 LLM 교체 가능","Must","DEFINED"],["FR-006","MCP 연계","SR-01 · SR-05","외부 업무도구 연계 검증","Should","OPEN"],["NFR-001","권한 및 감사","SR-02 · SCR-04","RBAC·접근·변경 이력","Must","OPEN"]];
+  return <><Title name="Platform Requirements" desc="RFP 요구사항 → 진단 결과 → 상세 구축요건 → PoC 검증 결과를 추적합니다."/>
+    <div className="grid kpis">{[["상세 요구사항","37","FR/NFR 체계"],["RFP 추적","100%","연결 ID 관리"],["Must","22","59%"],["Open Issue","8","Workshop 필요"],["PoC 검증","7","핵심 요건"]].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
+    <div className="card"><div className="section-title">RFP Traceability Matrix</div><div className="section-sub">RFP ID는 원 의미를 유지하고, 상세 기능은 FR/NFR ID로 별도 관리</div><table className="table"><thead><tr><th>상세 ID</th><th>기능 요건</th><th>RFP 연결</th><th>상세</th><th>우선순위</th><th>상태</th></tr></thead><tbody>{reqs.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===4?<span className={"badge "+(v==="Must"?"red":"blue")}>{v}</span>:i===5?<span className={"badge "+(v==="DEFINED"||v==="MVP"?"green":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
 
 function PoCEvaluation(){
-  const vendors=[["Databricks","92","94","90","88","91","추천"],["Snowflake","89","91","87","92","88","추천"],["OpenSearch + Neptune","86","93","84","79","90","조건부"],["Custom OSS Stack","81","88","76","74","86","검토"]];
-  return <><Title name="PoC Evaluation" desc="후보 기술/솔루션을 동일한 평가체계로 비교하고 의사결정 근거를 관리합니다."/>
+  const vendors=[["Databricks","22","18","23","18","8","89"],["Snowflake","23","17","22","17","9","88"],["OpenSearch + Neptune","20","18","21","16","9","84"],["Custom OSS Stack","19","16","20","15","10","80"]];
+  return <><Title name="PoC Evaluation" desc="정성제안서의 솔루션 PoC 평가기준으로 후보를 동일 조건에서 비교합니다."/>
+    <div className="demo-note">평가 예시 / 시뮬레이션 · 아래 점수는 실제 PoC 결과가 아닌 Mockup 데이터입니다.</div>
     <div className="grid two">
-      <div className="card"><div className="section-title">PoC 평가 기준</div>{[["검색 정확도","30%","근거기반 검색·정답성"],["Ontology/Graph","20%","관계 탐색·Graph Query"],["운영성","20%","모니터링·배포·확장"],["보안/금융적합성","20%","망구성·권한·감사"],["TCO","10%","라이선스·인프라·운영비"]].map(([a,w,d])=><div className="score-row" key={a}><div><b>{a}</b><span>{d}</span></div><strong>{w}</strong></div>)}</div>
-      <div className="card"><div className="section-title">PoC Gate</div>{[["근거문장 정확도","≥ 95%","97.2%","PASS"],["Critical Value Match","100%","100%","PASS"],["응답시간 P95","≤ 5 sec","3.8 sec","PASS"],["권한 누출","0건","0건","PASS"],["Hallucination","≤ 2%","1.4%","PASS"]].map(([n,t,r,s])=><div className="gate-row" key={n}><div><b>{n}</b><span>기준 {t}</span></div><strong>{r}</strong><span className="badge green">{s}</span></div>)}</div>
+      <div className="card"><div className="section-title">PoC 평가 기준 · 100점</div>{[["저장 구조·메타데이터·권한","25%","데이터 구조와 권한 모델 적합성"],["문서 파싱·청킹","20%","다양한 비정형 문서 처리"],["검색","25%","정확도·근거·응답성"],["MCP 연계","20%","Agent/업무도구 연계"],["운영 부담·비용","10%","운영 난이도·TCO"]].map(([a,w,d])=><div className="score-row" key={a}><div><b>{a}</b><span>{d}</span></div><strong>{w}</strong></div>)}</div>
+      <div className="card"><div className="section-title">PoC 진행 Gate</div>{[["환경 구성","완료","PASS"],["샘플 문서 적재","완료","PASS"],["동일 Query Set","30개","PASS"],["권한 시나리오","5종","PASS"],["MCP Tool Test","3종","진행중"]].map(([n,r,s])=><div className="gate-row" key={n}><div><b>{n}</b><span>공통 조건</span></div><strong>{r}</strong><span className={"badge "+(s==="PASS"?"green":"amber")}>{s}</span></div>)}</div>
     </div>
-    <div className="card" style={{marginTop:16}}><div className="section-title">후보 솔루션 비교</div><table className="table"><thead><tr><th>후보</th><th>검색</th><th>Graph</th><th>운영</th><th>보안</th><th>종합</th><th>의견</th></tr></thead><tbody>{vendors.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===6?<span className={"badge "+(v==="추천"?"green":v==="조건부"?"amber":"blue")}>{v}</span>:i>0&&i<6?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">후보 솔루션 비교 · 평가 예시</div><table className="table"><thead><tr><th>후보</th><th>저장/권한 25</th><th>파싱 20</th><th>검색 25</th><th>MCP 20</th><th>운영/TCO 10</th><th>총점</th></tr></thead><tbody>{vendors.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i>0?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
 
@@ -435,7 +479,7 @@ function Placeholder({page}:{page:string}){return <><Title name={page} desc="CJ 
 
 export default function Home(){
   const [page,setPage]=useState("Dashboard");
-  const [ontologyData,setOntologyData]=useState<OntologyResult|null>(null);
+  const [ontologyData,setOntologyData]=useState<OntologyResult|null>(SAMPLE_ONTOLOGY);
   const [workflowText,setWorkflowText]=useState("");
 
   useEffect(()=>{
@@ -448,8 +492,8 @@ export default function Home(){
   if(page==="Knowledge Intake") content=<Intake/>;
   else if(page==="Data Diagnosis") content=<DataDiagnosis/>;
   else if(page==="Business Definition") content=<BusinessDefinition/>;
-  else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Quality Center");}}/>;
-  else if(page==="Quality Center") content=<Quality onNext={()=>setPage("Ontology Studio")}/>;
+  else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Review Center");}}/>;
+  else if(page==="Quality Center") content=<Quality onNext={()=>setPage("Platform Requirements")}/>;
   else if(page==="Review Center") content=<Review/>;
   else if(page==="Knowledge Governance") content=<KnowledgeGovernance/>;
   else if(page==="Ontology Studio") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
