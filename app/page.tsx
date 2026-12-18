@@ -78,19 +78,35 @@ type OntologyResult = {
 
 function OntologyStudio({goGraph}:{goGraph:()=>void}){
   const [text,setText]=useState("고객이 퇴직연금 계좌 이전을 신청한 경우 3영업일 이내 처리하며, 예외 발생 시 팀장 승인을 받는다.");
+  const [apiKey,setApiKey]=useState("");
+  const [model,setModel]=useState("gpt-4o-mini");
   const [result,setResult]=useState<OntologyResult|null>(null);
   const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
   async function analyze(){
     setLoading(true);
+    setError("");
     try{
-      const r=await fetch("/api/ontology/extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,source:"연금업무지침_v3.2.pdf"})});
+      const r=await fetch("/api/ontology/extract",{method:"POST",headers:{"Content-Type":"application/json","x-openai-api-key":apiKey},body:JSON.stringify({text,source:"연금업무지침_v3.2.pdf",model})});
       const data=await r.json();
       if(data.ok) setResult(data);
+      else setError(data.error||"Ontology 생성에 실패했습니다.");
+    } catch {
+      setError("OpenAI API 호출 중 오류가 발생했습니다.");
     } finally { setLoading(false); }
   }
   return <><Title name="Ontology Studio" desc="승인된 업무지식을 Entity·Relation·Constraint 구조로 변환합니다."/>
     <div className="grid two">
-      <div className="card"><div className="section-title">Source Knowledge</div><div className="section-sub">MVP에서는 규칙기반으로 동작하며 OpenAI Structured Output으로 교체 예정입니다.</div><textarea className="ontology-input" value={text} onChange={e=>setText(e.target.value)}/><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={analyze}>{loading?"분석 중...":"Ontology 후보 생성"}</button><button className="btn" onClick={()=>setText("")}>초기화</button></div></div>
+      <div className="card"><div className="section-title">Source Knowledge</div><div className="section-sub">OpenAI Structured Output으로 Entity·Relation·Attribute를 추출합니다.</div>
+        <div className="api-config">
+          <div><label>OpenAI API Key</label><input type="password" className="ontology-key" placeholder="sk-..." value={apiKey} onChange={e=>setApiKey(e.target.value)}/></div>
+          <div><label>Model</label><select className="ontology-select" value={model} onChange={e=>setModel(e.target.value)}><option value="gpt-4o-mini">gpt-4o-mini</option><option value="gpt-4o">gpt-4o</option></select></div>
+        </div>
+        <div className="security-note">API Key는 이 화면의 현재 세션에서만 사용되며 GitHub·DB·브라우저 저장소에 저장하지 않습니다.</div>
+        <textarea className="ontology-input" value={text} onChange={e=>setText(e.target.value)}/>
+        {error&&<div className="api-error">{error}</div>}
+        <div className="actions" style={{marginTop:12}}><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");}}>초기화</button></div>
+      </div>
       <div className="card"><div className="section-title">Validation Summary</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"SHACL-like Validation PASS":"Validation REVIEW"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"PASS":"REVIEW"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
     </div>
     {result&&<div className="grid two" style={{marginTop:16}}>
