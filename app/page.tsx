@@ -62,9 +62,9 @@ function Dashboard(){
 
 function Intake(){return <><Title name="Knowledge Intake" desc="업무 문서 등록·분류·텍스트 추출 상태를 관리합니다."/><div className="card"><table className="table"><thead><tr><th>문서명</th><th>업무</th><th>유형</th><th>버전</th><th>분석상태</th></tr></thead><tbody>{[["연금업무지침.pdf","연금","PDF","v3.2","완료"],["WM매뉴얼.docx","WM","Word","v2.1","완료"],["업무공문_01.pdf","연금","Scan","-","처리중"]].map(r=><tr key={r[0]}>{r.map((c,i)=><td key={i}>{i===4?<span className={"badge "+(c==="완료"?"green":"blue")}>{c}</span>:c}</td>)}</tr>)}</tbody></table></div></>}
 
-function Standardize(){return <><Title name="Standardization" desc="원문 근거와 추출 지식을 연결하여 표준 업무매뉴얼을 생성합니다."/><div className="panel-3"><div className="card source-box"><div className="section-title">Source Document</div><div className="source-text">퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 <b>3영업일 이내</b> 처리한다.<br/><br/>예외사항 발생 시 팀장 승인을 받아 처리한다.</div></div><div className="card source-box"><div className="section-title">Extracted Knowledge</div>{[["업무","퇴직연금 계좌이전"],["처리기한","3영업일"],["승인권자","팀장"],["Source","업무지침 p.17 ✓"]].map(([a,b])=><div className="field" key={a}><label>{a}</label><b>{b}</b></div>)}</div><div className="card source-box"><div className="section-title">Standard Manual</div><div className="manual"><b>1. 업무 개요</b><p>고객의 퇴직연금 계좌 이전 요청을 처리한다.</p><b>2. 처리 기준</b><p>3영업일 이내 처리하며 예외사항은 팀장 승인을 받는다.</p></div></div></div></>}
+function Standardize({onNext}:{onNext:(text:string)=>void}){const source="퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받아 처리한다.";return <><Title name="Standardization" desc="원문 근거와 추출 지식을 연결하여 표준 업무매뉴얼을 생성합니다."/><div className="panel-3"><div className="card source-box"><div className="section-title">Source Document</div><div className="source-text">퇴직연금 계좌 이전 요청은 고객의 신청 접수 후 <b>3영업일 이내</b> 처리한다.<br/><br/>예외사항 발생 시 팀장 승인을 받아 처리한다.</div></div><div className="card source-box"><div className="section-title">Extracted Knowledge</div>{[["업무","퇴직연금 계좌이전"],["처리기한","3영업일"],["승인권자","팀장"],["Source","업무지침 p.17 ✓"]].map(([a,b])=><div className="field" key={a}><label>{a}</label><b>{b}</b></div>)}</div><div className="card source-box"><div className="section-title">Standard Manual</div><div className="manual"><b>1. 업무 개요</b><p>고객의 퇴직연금 계좌 이전 요청을 처리한다.</p><b>2. 처리 기준</b><p>3영업일 이내 처리하며 예외사항은 팀장 승인을 받는다.</p></div><div className="actions" style={{marginTop:16}}><button className="btn primary" onClick={()=>onNext(source)}>품질 검증으로 이동 →</button></div></div></div></>}
 
-function Quality(){const qs=[["Source Grounding","100%","PASS"],["Critical Value Match","100%","PASS"],["Completeness","98%","PASS"],["Ontology Conformance","100%","PASS"],["Relation Integrity","100%","PASS"],["Critical Error","0","PASS"]];return <><Title name="Quality Center" desc="지식과 온톨로지 품질을 함께 검증합니다."/><div className="grid quality-grid">{qs.map(([a,b,c])=><div className="card quality-item" key={a}><h3>{a}</h3><div className="big">{b}</div><div style={{marginTop:10}}><span className="badge green">{c}</span></div></div>)}</div></>}
+function Quality({onNext}:{onNext:()=>void}){const qs=[["Source Grounding","100%","PASS"],["Critical Value Match","100%","PASS"],["Completeness","98%","PASS"],["Ontology Conformance","100%","PASS"],["Relation Integrity","100%","PASS"],["Critical Error","0","PASS"]];return <><Title name="Quality Center" desc="지식과 온톨로지 품질을 함께 검증합니다."/><div className="grid quality-grid">{qs.map(([a,b,c])=><div className="card quality-item" key={a}><h3>{a}</h3><div className="big">{b}</div><div style={{marginTop:10}}><span className="badge green">{c}</span></div></div>)}</div><div className="actions" style={{marginTop:16}}><button className="btn primary" onClick={onNext}>PASS 지식 Ontology로 전달 →</button></div></>}
 
 function Review(){return <><Title name="Review Center" desc="AI가 해결하지 않고 사람이 판단해야 하는 항목만 선별합니다."/><div className="card review-card"><span className="badge amber">CONFLICT</span><div><h3>퇴직연금 / 계좌이전</h3><p>처리기한 불일치: 3영업일 ↔ 5영업일</p></div><button className="btn primary">검토하기</button></div></>}
 
@@ -73,6 +73,8 @@ type OntologyHistoryItem = {
   createdAt:string;
   text:string;
   model:string;
+  title?:string;
+  favorite?:boolean;
   result:OntologyResult;
 };
 
@@ -89,7 +91,7 @@ type OntologyResult = {
   turtle:string;
 };
 
-function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
+function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>void,initialText?:string}){
   const [text,setText]=useState("고객이 퇴직연금 계좌 이전을 신청한 경우 3영업일 이내 처리하며, 예외 발생 시 팀장 승인을 받는다.");
   const [apiKey,setApiKey]=useState("");
   const [model,setModel]=useState("gpt-4o-mini");
@@ -99,6 +101,13 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [restored,setRestored]=useState(false);
   const [history,setHistory]=useState<OntologyHistoryItem[]>([]);
   const [dbConfigured,setDbConfigured]=useState(false);
+  const [historyQuery,setHistoryQuery]=useState("");
+  const [uploading,setUploading]=useState(false);
+  const [sourceName,setSourceName]=useState("직접 입력");
+
+  useEffect(()=>{
+    if(initialText) setText(initialText);
+  },[initialText]);
 
   useEffect(()=>{
     async function restore(){
@@ -135,11 +144,35 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       localStorage.setItem("ai-ready:ontology:history",JSON.stringify(history));
     }catch{}
   },[text,model,result,history,restored]);
+  async function loadFile(file:File){
+    setUploading(true); setError("");
+    try{
+      const form=new FormData(); form.append("file",file);
+      const r=await fetch("/api/intake/extract",{method:"POST",body:form});
+      const data=await r.json();
+      if(!data.ok){setError(data.error||"파일 추출에 실패했습니다.");return;}
+      setText(data.text); setSourceName(data.name);
+    }catch{setError("파일 업로드 중 오류가 발생했습니다.");}
+    finally{setUploading(false);}
+  }
+
+  async function updateHistory(item:OntologyHistoryItem, patch:{title?:string,favorite?:boolean}){
+    const optimistic={...item,...patch};
+    setHistory(prev=>prev.map(h=>h.id===item.id?optimistic:h));
+    if(dbConfigured){
+      try{
+        const r=await fetch("/api/ontology/history",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,...patch})});
+        const data=await r.json();
+        if(data.ok&&data.item) setHistory(prev=>prev.map(h=>h.id===item.id?data.item:h));
+      }catch{}
+    }
+  }
+
   async function analyze(){
     setLoading(true);
     setError("");
     try{
-      const r=await fetch("/api/ontology/extract",{method:"POST",headers:{"Content-Type":"application/json","x-openai-api-key":apiKey},body:JSON.stringify({text,source:"연금업무지침_v3.2.pdf",model})});
+      const r=await fetch("/api/ontology/extract",{method:"POST",headers:{"Content-Type":"application/json","x-openai-api-key":apiKey},body:JSON.stringify({text,source:sourceName,model})});
       const data=await r.json();
       if(data.ok) {
         setResult(data);
@@ -182,9 +215,19 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       <div className="card history-panel">
         <div className="section-title">최근 Ontology 분석</div>
         <div className="section-sub">{dbConfigured?"Supabase DB에 영구 저장 · 최근 20건":"브라우저 임시 저장 · Supabase 연결 대기"}</div>
-        {history.length===0?<div className="empty-state">저장된 분석 이력이 없습니다.</div>:history.map(item=><div className="history-item" key={item.id}>
+        <input className="history-search" placeholder="업무명·원문 검색..." value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/>
+        {history.filter(item=>{
+          const q=historyQuery.trim().toLowerCase();
+          if(!q) return true;
+          return ((item.title||"")+" "+item.text+" "+(item.result.workSummary.task||"")+" "+(item.result.workSummary.business||"")).toLowerCase().includes(q);
+        }).sort((a,b)=>Number(Boolean(b.favorite))-Number(Boolean(a.favorite))).map(item=><div className="history-item" key={item.id}>
+          <div className="history-tools">
+            <button className={"star-btn "+(item.favorite?"active":"")} onClick={()=>updateHistory(item,{favorite:!item.favorite})}>{item.favorite?"★":"☆"}</button>
+            <button className="mini-btn" onClick={()=>{const next=prompt("분석명 변경",item.title||item.result.workSummary.task||"Ontology 분석");if(next) updateHistory(item,{title:next});}}>이름변경</button>
+            <button className="mini-btn" onClick={()=>goGraph(item.result)}>Graph</button>
+          </div>
           <button className="history-main" onClick={()=>{setText(item.text);setModel(item.model);setResult(item.result);setError("");}}>
-            <div className="history-title">{item.result.workSummary.task||item.result.workSummary.process||"Ontology 분석"}</div>
+            <div className="history-title">{item.title||item.result.workSummary.task||item.result.workSummary.process||"Ontology 분석"}</div>
             <div className="history-meta">{new Date(item.createdAt).toLocaleString("ko-KR")} · {item.model}</div>
             <div className="history-preview">{item.text.length>70?item.text.slice(0,70)+"…":item.text}</div>
             <div className="history-stats">Entity {item.result.entities.length} · Relation {item.result.relations.length}</div>
@@ -207,6 +250,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
           <div><label>Model</label><select className="ontology-select" value={model} onChange={e=>setModel(e.target.value)}><option value="gpt-4o-mini">gpt-4o-mini</option><option value="gpt-4o">gpt-4o</option></select></div>
         </div>
         <div className="security-note">API Key는 저장하지 않습니다. 입력 문장·분석 결과·선택 모델은 이 브라우저에 자동 저장되어 메뉴 이동이나 새로고침 후에도 복원됩니다.</div>
+        <div className="upload-row"><label className="btn file-btn">{uploading?"추출 중...":"PDF/DOCX/TXT 업로드"}<input type="file" accept=".pdf,.docx,.txt,.md,.csv,.json" onChange={e=>{const file=e.target.files?.[0];if(file) loadFile(file);}}/></label><span>{sourceName}</span></div>
         <textarea className="ontology-input" value={text} onChange={e=>setText(e.target.value)}/>
         {error&&<div className="api-error">{error}</div>}
         <div className="actions" style={{marginTop:12}}><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");try{localStorage.removeItem("ai-ready:ontology:text");localStorage.removeItem("ai-ready:ontology:result");}catch{}}}>저장 결과 초기화</button></div>
@@ -242,6 +286,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
 }
 
 function KnowledgeGraph({data}:{data:OntologyResult|null}){
+  const [selectedId,setSelectedId]=useState<string|null>(null);
   if(!data){
     return <><Title name="Knowledge Graph" desc="Ontology Studio에서 생성한 결과를 관계 그래프로 탐색합니다."/><div className="card placeholder"><div><span className="badge blue">ONTOLOGY REQUIRED</span><h2>먼저 Ontology Studio에서 지식을 생성해 주세요.</h2><p>생성된 Entity·Relation·Attribute가 이 화면의 Knowledge Graph에 동적으로 반영됩니다.</p></div></div></>;
   }
@@ -255,7 +300,8 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
     hasCondition:"조건",hasException:"예외",requiresDocument:"필요문서",requiresInput:"입력",producesOutput:"출력",groundedIn:"근거",appliesTo:"적용대상"
   };
 
-  const nodes=data.entities.slice(0,10);
+  const nodes=data.entities.slice(0,12);
+  const selected=data.entities.find(n=>n.id===selectedId)||data.entities.find(n=>n.type==="Task")||data.entities[0];
   const center=nodes.find(n=>n.type==="Task")||nodes[0];
   const others=nodes.filter(n=>n.id!==center?.id);
   const positions=others.map((_,i)=>{
@@ -272,8 +318,8 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
     </div>
     <div className="card graph-wrap">
       <div className="graph-canvas dynamic-graph">
-        {center&&<div className="g-node task" style={{left:"43%",top:"42%"}}>{center.name}<small>{typeLabel[center.type]||center.type}</small></div>}
-        {others.map((n,i)=><div className={"g-node "+(n.type==="Business"?"business":n.type==="Role"?"role":n.type==="Document"?"doc":"generic")} style={{left:positions[i].left+"%",top:positions[i].top+"%"}} key={n.id}>{n.name}<small>{typeLabel[n.type]||n.type}</small></div>)}
+        {center&&<button className={"g-node task "+(selected?.id===center.id?"selected":"")} style={{left:"43%",top:"42%"}} onClick={()=>setSelectedId(center.id)}>{center.name}<small>{typeLabel[center.type]||center.type}</small></button>}
+        {others.map((n,i)=><button className={"g-node "+(n.type==="Business"?"business":n.type==="Role"?"role":n.type==="Document"?"doc":"generic")+" "+(selected?.id===n.id?"selected":"")} style={{left:positions[i].left+"%",top:positions[i].top+"%"}} key={n.id} onClick={()=>setSelectedId(n.id)}>{n.name}<small>{typeLabel[n.type]||n.type}</small></button>)}
         <svg className="graph-svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
           {data.relations.filter(r=>nodes.some(n=>n.id===r.subject)&&nodes.some(n=>n.id===r.object)).map((r,i)=>{
             const s=nodes.find(n=>n.id===r.subject); const o=nodes.find(n=>n.id===r.object);
@@ -287,14 +333,14 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
         </div>
       </div>
       <div className="graph-detail">
-        <div className="section-title">업무 상세</div>
-        <h3>{data.workSummary.task||center?.name||"업무"}</h3>
-        <div className="field"><label>목적</label><b>{data.workSummary.purpose||"미확인"}</b></div>
-        <div className="field"><label>Trigger</label><b>{data.workSummary.trigger||"미확인"}</b></div>
-        <div className="field"><label>승인권자</label><b>{data.workSummary.approver||"미확인"}</b></div>
-        <div className="field"><label>담당조직</label><b>{data.workSummary.responsibleOrg||"미확인"}</b></div>
-        <div className="field"><label>근거관계</label><b>{data.relations.length}건</b></div>
-        <div className="field"><label>Entity</label><b>{data.entities.length}건</b></div>
+        <div className="section-title">선택 노드 상세</div>
+        <h3>{selected?.name||"업무"}</h3>
+        <div className="field"><label>유형</label><b>{selected?typeLabel[selected.type]||selected.type:"-"}</b></div>
+        <div className="field"><label>설명</label><b>{selected?.description||"미확인"}</b></div>
+        <div className="field"><label>근거문장</label><b>{selected?.evidence||"미확인"}</b></div>
+        <div className="field"><label>신뢰도</label><b>{selected?Math.round(selected.confidence*100)+"%":"-"}</b></div>
+        <div className="field"><label>연결 관계</label><b>{selected?data.relations.filter(r=>r.subject===selected.id||r.object===selected.id).length:0}건</b></div>
+        {selected&&data.attributes.filter(a=>a.subject===selected.id).map((a,i)=><div className="field" key={i}><label>{a.predicate}</label><b>{a.normalizedValue||a.value} {a.unit}</b></div>)}
         <span className={"badge "+(data.validation.conforms?"green":"amber")}>{data.validation.conforms?"검증 완료":"검토 필요"}</span>
       </div>
     </div>
@@ -316,6 +362,7 @@ function Placeholder({page}:{page:string}){return <><Title name={page} desc="CJ 
 export default function Home(){
   const [page,setPage]=useState("Dashboard");
   const [ontologyData,setOntologyData]=useState<OntologyResult|null>(null);
+  const [workflowText,setWorkflowText]=useState("");
 
   useEffect(()=>{
     try{
@@ -325,10 +372,10 @@ export default function Home(){
   },[]);
   let content:React.ReactNode=<Dashboard/>;
   if(page==="Knowledge Intake") content=<Intake/>;
-  else if(page==="Standardization") content=<Standardize/>;
-  else if(page==="Quality Center") content=<Quality/>;
+  else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Quality Center");}}/>;
+  else if(page==="Quality Center") content=<Quality onNext={()=>setPage("Ontology Studio")}/>;
   else if(page==="Review Center") content=<Review/>;
-  else if(page==="Ontology Studio") content=<OntologyStudio goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
+  else if(page==="Ontology Studio") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Agent Center") content=<Agents/>;
   else if(page!=="Dashboard") content=<Placeholder page={page}/>;
