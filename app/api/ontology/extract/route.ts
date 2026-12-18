@@ -235,7 +235,7 @@ export async function POST(req: NextRequest) {
   if (!apiKey) return NextResponse.json({ ok: false, error: "OpenAI API Key를 입력해 주세요." }, { status: 401 });
 
   const prompt = [
-    "You are a senior financial-services ontology architect.",
+    "You are a senior financial-services ontology architect. All human-readable output values, descriptions, rationales, summaries, procedures, conditions, exceptions, evidence explanations, and labels MUST be written in Korean unless the source itself contains an unavoidable technical term.",
     "Analyze the Korean source text as enterprise operational knowledge, not as simple named-entity extraction.",
     "Extract only facts supported by the source. Never invent missing organization names, products, approvals, conditions, or values.",
     "",
@@ -243,8 +243,8 @@ export async function POST(req: NextRequest) {
     "1. Decompose work into Business > SubBusiness > Process > Task whenever the text supports it.",
     "2. Identify purpose, trigger, ordered procedure, conditions, exceptions, inputs, outputs, responsible organization, approver, and critical values.",
     "3. Create entities for meaningful operational concepts, not generic nouns.",
-    "4. For every entity include a concise description, exact supporting evidence phrase, and confidence 0-1.",
-    "5. For every relation include rationale, exact evidence, and confidence.",
+    "4. For every entity include a concise Korean description, exact supporting evidence phrase, and confidence 0-1."
+    "5. For every relation include a Korean rationale, exact evidence, and confidence."
     "6. Normalize deadlines, amounts, rates and thresholds. Example: '3영업일 이내' => normalizedValue='3', unit='business_day'.",
     "7. Model approval roles, exceptions, conditions, documents, inputs, outputs, and critical values as explicit nodes when supported.",
     "8. If a field is unsupported, return an empty string or empty array rather than guessing.",
@@ -262,7 +262,7 @@ export async function POST(req: NextRequest) {
     body: JSON.stringify({
       model,
       input: [
-        { role: "system", content: "Return a detailed enterprise ontology extraction that conforms exactly to the JSON Schema. Be conservative about unsupported facts but explicit and granular about supported operational knowledge." },
+        { role: "system", content: "Return a detailed enterprise ontology extraction that conforms exactly to the JSON Schema. Use Korean for all human-readable fields. Be conservative about unsupported facts but explicit and granular about supported operational knowledge." },
         { role: "user", content: prompt }
       ],
       text: {
