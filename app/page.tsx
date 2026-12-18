@@ -27,7 +27,11 @@ function Shell({page,setPage,children}:{page:string,setPage:(p:string)=>void,chi
     <main className="main">
       <header className="topbar">
         <input className="search" placeholder="Search knowledge, documents, issues..."/>
-        <div className="top-actions"><button className="icon-btn">?</button><button className="icon-btn">◌</button><div className="avatar">JM</div></div>
+        <div className="top-actions">
+          <button className="icon-btn" title="사용자 가이드" aria-label="사용자 가이드">▤</button>
+          <button className="icon-btn" title="알림" aria-label="알림">🔔</button>
+          <div className="avatar">JM</div>
+        </div>
       </header>
       <div className="content">{children}</div>
     </main>
