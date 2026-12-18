@@ -68,6 +68,14 @@ function Quality(){const qs=[["Source Grounding","100%","PASS"],["Critical Value
 
 function Review(){return <><Title name="Review Center" desc="AI가 해결하지 않고 사람이 판단해야 하는 항목만 선별합니다."/><div className="card review-card"><span className="badge amber">CONFLICT</span><div><h3>퇴직연금 / 계좌이전</h3><p>처리기한 불일치: 3영업일 ↔ 5영업일</p></div><button className="btn primary">검토하기</button></div></>}
 
+type OntologyHistoryItem = {
+  id:string;
+  createdAt:string;
+  text:string;
+  model:string;
+  result:OntologyResult;
+};
+
 type OntologyResult = {
   workSummary:{
     business:string; subBusiness:string; process:string; task:string; purpose:string; trigger:string;
@@ -89,15 +97,18 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
   const [restored,setRestored]=useState(false);
+  const [history,setHistory]=useState<OntologyHistoryItem[]>([]);
 
   useEffect(()=>{
     try{
       const savedText=localStorage.getItem("ai-ready:ontology:text");
       const savedModel=localStorage.getItem("ai-ready:ontology:model");
       const savedResult=localStorage.getItem("ai-ready:ontology:result");
+      const savedHistory=localStorage.getItem("ai-ready:ontology:history");
       if(savedText) setText(savedText);
       if(savedModel) setModel(savedModel);
       if(savedResult) setResult(JSON.parse(savedResult));
+      if(savedHistory) setHistory(JSON.parse(savedHistory));
     }catch{}
     setRestored(true);
   },[]);
@@ -109,8 +120,9 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       localStorage.setItem("ai-ready:ontology:model",model);
       if(result) localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));
       else localStorage.removeItem("ai-ready:ontology:result");
+      localStorage.setItem("ai-ready:ontology:history",JSON.stringify(history));
     }catch{}
-  },[text,model,result,restored]);
+  },[text,model,result,history,restored]);
   async function analyze(){
     setLoading(true);
     setError("");
@@ -119,10 +131,20 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       const data=await r.json();
       if(data.ok) {
         setResult(data);
+        const item:OntologyHistoryItem={
+          id:Date.now().toString(),
+          createdAt:new Date().toISOString(),
+          text,
+          model,
+          result:data
+        };
+        setHistory(prev=>[item,...prev].slice(0,20));
         try {
           localStorage.setItem("ai-ready:ontology:result",JSON.stringify(data));
           localStorage.setItem("ai-ready:ontology:text",text);
           localStorage.setItem("ai-ready:ontology:model",model);
+          const existing=JSON.parse(localStorage.getItem("ai-ready:ontology:history")||"[]");
+          localStorage.setItem("ai-ready:ontology:history",JSON.stringify([item,...existing].slice(0,20)));
         } catch {}
       }
       else setError(data.error||"Ontology 생성에 실패했습니다.");
@@ -131,7 +153,22 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
     } finally { setLoading(false); }
   }
   return <><Title name="Ontology Studio" desc="승인된 업무지식을 Entity·Relation·Constraint 구조로 변환합니다."/>
-    <div className="grid two">
+    <div className="ontology-layout">
+      <div className="card history-panel">
+        <div className="section-title">최근 Ontology 분석</div>
+        <div className="section-sub">최근 20건까지 이 브라우저에 저장합니다.</div>
+        {history.length===0?<div className="empty-state">저장된 분석 이력이 없습니다.</div>:history.map(item=><div className="history-item" key={item.id}>
+          <button className="history-main" onClick={()=>{setText(item.text);setModel(item.model);setResult(item.result);setError("");}}>
+            <div className="history-title">{item.result.workSummary.task||item.result.workSummary.process||"Ontology 분석"}</div>
+            <div className="history-meta">{new Date(item.createdAt).toLocaleString("ko-KR")} · {item.model}</div>
+            <div className="history-preview">{item.text.length>70?item.text.slice(0,70)+"…":item.text}</div>
+            <div className="history-stats">Entity {item.result.entities.length} · Relation {item.result.relations.length}</div>
+          </button>
+          <button className="history-delete" onClick={()=>setHistory(prev=>prev.filter(h=>h.id!==item.id))}>삭제</button>
+        </div>)}
+      </div>
+      <div>
+      <div className="grid two">
       <div className="card"><div className="section-title">Source Knowledge</div><div className="section-sub">OpenAI Structured Output으로 Entity·Relation·Attribute를 추출합니다.</div>
         <div className="api-config">
           <div><label>OpenAI API Key</label><input type="password" className="ontology-key" placeholder="sk-..." value={apiKey} onChange={e=>setApiKey(e.target.value)}/></div>
@@ -167,6 +204,8 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       </div>
       <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>Knowledge Graph 보기</button><button className="btn">Human Review 요청</button></div></div>
     </>}
+      </div>
+    </div>
   </>;
 }
 
