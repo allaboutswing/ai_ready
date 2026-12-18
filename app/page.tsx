@@ -98,19 +98,31 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [error,setError]=useState("");
   const [restored,setRestored]=useState(false);
   const [history,setHistory]=useState<OntologyHistoryItem[]>([]);
+  const [dbConfigured,setDbConfigured]=useState(false);
 
   useEffect(()=>{
-    try{
-      const savedText=localStorage.getItem("ai-ready:ontology:text");
-      const savedModel=localStorage.getItem("ai-ready:ontology:model");
-      const savedResult=localStorage.getItem("ai-ready:ontology:result");
-      const savedHistory=localStorage.getItem("ai-ready:ontology:history");
-      if(savedText) setText(savedText);
-      if(savedModel) setModel(savedModel);
-      if(savedResult) setResult(JSON.parse(savedResult));
-      if(savedHistory) setHistory(JSON.parse(savedHistory));
-    }catch{}
-    setRestored(true);
+    async function restore(){
+      try{
+        const savedText=localStorage.getItem("ai-ready:ontology:text");
+        const savedModel=localStorage.getItem("ai-ready:ontology:model");
+        const savedResult=localStorage.getItem("ai-ready:ontology:result");
+        const savedHistory=localStorage.getItem("ai-ready:ontology:history");
+        if(savedText) setText(savedText);
+        if(savedModel) setModel(savedModel);
+        if(savedResult) setResult(JSON.parse(savedResult));
+        if(savedHistory) setHistory(JSON.parse(savedHistory));
+
+        const r=await fetch("/api/ontology/history",{cache:"no-store"});
+        const data=await r.json();
+        setDbConfigured(Boolean(data.configured));
+        if(data.ok && Array.isArray(data.history) && data.history.length){
+          setHistory(data.history);
+          localStorage.setItem("ai-ready:ontology:history",JSON.stringify(data.history));
+        }
+      }catch{}
+      setRestored(true);
+    }
+    restore();
   },[]);
 
   useEffect(()=>{
@@ -146,6 +158,19 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
           const existing=JSON.parse(localStorage.getItem("ai-ready:ontology:history")||"[]");
           localStorage.setItem("ai-ready:ontology:history",JSON.stringify([item,...existing].slice(0,20)));
         } catch {}
+
+        try{
+          const saved=await fetch("/api/ontology/history",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({text,model,result:data})
+          });
+          const savedData=await saved.json();
+          if(savedData.ok && savedData.item){
+            setDbConfigured(true);
+            setHistory(prev=>[savedData.item,...prev.filter(h=>h.id!==item.id)].slice(0,20));
+          }
+        }catch{}
       }
       else setError(data.error||"Ontology 생성에 실패했습니다.");
     } catch {
@@ -156,7 +181,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
     <div className="ontology-layout">
       <div className="card history-panel">
         <div className="section-title">최근 Ontology 분석</div>
-        <div className="section-sub">최근 20건까지 이 브라우저에 저장합니다.</div>
+        <div className="section-sub">{dbConfigured?"Supabase DB에 영구 저장 · 최근 20건":"브라우저 임시 저장 · Supabase 연결 대기"}</div>
         {history.length===0?<div className="empty-state">저장된 분석 이력이 없습니다.</div>:history.map(item=><div className="history-item" key={item.id}>
           <button className="history-main" onClick={()=>{setText(item.text);setModel(item.model);setResult(item.result);setError("");}}>
             <div className="history-title">{item.result.workSummary.task||item.result.workSummary.process||"Ontology 분석"}</div>
@@ -164,7 +189,14 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
             <div className="history-preview">{item.text.length>70?item.text.slice(0,70)+"…":item.text}</div>
             <div className="history-stats">Entity {item.result.entities.length} · Relation {item.result.relations.length}</div>
           </button>
-          <button className="history-delete" onClick={()=>setHistory(prev=>prev.filter(h=>h.id!==item.id))}>삭제</button>
+          <button className="history-delete" onClick={async()=>{
+            setHistory(prev=>prev.filter(h=>h.id!==item.id));
+            try{
+              if(dbConfigured) await fetch("/api/ontology/history?id="+encodeURIComponent(item.id),{method:"DELETE"});
+              const next=history.filter(h=>h.id!==item.id);
+              localStorage.setItem("ai-ready:ontology:history",JSON.stringify(next));
+            }catch{}
+          }}>삭제</button>
         </div>)}
       </div>
       <div>
