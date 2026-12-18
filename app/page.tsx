@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const menu = [
   ["Dashboard","HOME"],["Knowledge Intake","WORKSPACE"],["Data Diagnosis","WORKSPACE"],["Business Definition","WORKSPACE"],
@@ -88,13 +88,43 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [result,setResult]=useState<OntologyResult|null>(null);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
+  const [restored,setRestored]=useState(false);
+
+  useEffect(()=>{
+    try{
+      const savedText=localStorage.getItem("ai-ready:ontology:text");
+      const savedModel=localStorage.getItem("ai-ready:ontology:model");
+      const savedResult=localStorage.getItem("ai-ready:ontology:result");
+      if(savedText) setText(savedText);
+      if(savedModel) setModel(savedModel);
+      if(savedResult) setResult(JSON.parse(savedResult));
+    }catch{}
+    setRestored(true);
+  },[]);
+
+  useEffect(()=>{
+    if(!restored) return;
+    try{
+      localStorage.setItem("ai-ready:ontology:text",text);
+      localStorage.setItem("ai-ready:ontology:model",model);
+      if(result) localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));
+      else localStorage.removeItem("ai-ready:ontology:result");
+    }catch{}
+  },[text,model,result,restored]);
   async function analyze(){
     setLoading(true);
     setError("");
     try{
       const r=await fetch("/api/ontology/extract",{method:"POST",headers:{"Content-Type":"application/json","x-openai-api-key":apiKey},body:JSON.stringify({text,source:"연금업무지침_v3.2.pdf",model})});
       const data=await r.json();
-      if(data.ok) setResult(data);
+      if(data.ok) {
+        setResult(data);
+        try {
+          localStorage.setItem("ai-ready:ontology:result",JSON.stringify(data));
+          localStorage.setItem("ai-ready:ontology:text",text);
+          localStorage.setItem("ai-ready:ontology:model",model);
+        } catch {}
+      }
       else setError(data.error||"Ontology 생성에 실패했습니다.");
     } catch {
       setError("OpenAI API 호출 중 오류가 발생했습니다.");
@@ -107,10 +137,10 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
           <div><label>OpenAI API Key</label><input type="password" className="ontology-key" placeholder="sk-..." value={apiKey} onChange={e=>setApiKey(e.target.value)}/></div>
           <div><label>Model</label><select className="ontology-select" value={model} onChange={e=>setModel(e.target.value)}><option value="gpt-4o-mini">gpt-4o-mini</option><option value="gpt-4o">gpt-4o</option></select></div>
         </div>
-        <div className="security-note">API Key는 이 화면의 현재 세션에서만 사용되며 GitHub·DB·브라우저 저장소에 저장하지 않습니다.</div>
+        <div className="security-note">API Key는 저장하지 않습니다. 입력 문장·분석 결과·선택 모델은 이 브라우저에 자동 저장되어 메뉴 이동이나 새로고침 후에도 복원됩니다.</div>
         <textarea className="ontology-input" value={text} onChange={e=>setText(e.target.value)}/>
         {error&&<div className="api-error">{error}</div>}
-        <div className="actions" style={{marginTop:12}}><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");}}>초기화</button></div>
+        <div className="actions" style={{marginTop:12}}><button className="btn primary" disabled={!apiKey||loading} onClick={analyze}>{loading?"OpenAI 분석 중...":"OpenAI Ontology 생성"}</button><button className="btn" onClick={()=>{setText("");setResult(null);setError("");try{localStorage.removeItem("ai-ready:ontology:text");localStorage.removeItem("ai-ready:ontology:result");}catch{}}}>저장 결과 초기화</button></div>
       </div>
       <div className="card"><div className="section-title">Validation Summary</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"SHACL-like Validation PASS":"Validation REVIEW"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"PASS":"REVIEW"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
     </div>
@@ -215,12 +245,19 @@ function Placeholder({page}:{page:string}){return <><Title name={page} desc="CJ 
 export default function Home(){
   const [page,setPage]=useState("Dashboard");
   const [ontologyData,setOntologyData]=useState<OntologyResult|null>(null);
+
+  useEffect(()=>{
+    try{
+      const saved=localStorage.getItem("ai-ready:ontology:result");
+      if(saved) setOntologyData(JSON.parse(saved));
+    }catch{}
+  },[]);
   let content:React.ReactNode=<Dashboard/>;
   if(page==="Knowledge Intake") content=<Intake/>;
   else if(page==="Standardization") content=<Standardize/>;
   else if(page==="Quality Center") content=<Quality/>;
   else if(page==="Review Center") content=<Review/>;
-  else if(page==="Ontology Studio") content=<OntologyStudio goGraph={(result)=>{setOntologyData(result);setPage("Knowledge Graph");}}/>;
+  else if(page==="Ontology Studio") content=<OntologyStudio goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Agent Center") content=<Agents/>;
   else if(page!=="Dashboard") content=<Placeholder page={page}/>;
