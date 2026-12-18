@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PROJECT_NAME = "miraeasset-ai-ready";
-
 function config() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return { url, key, configured: Boolean(url && key) };
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const appSecret = process.env.ONTOLOGY_APP_SECRET;
+  return { url, key, appSecret, configured: Boolean(url && key && appSecret) };
 }
 
-function headers(key: string) {
+function headers(key: string, appSecret: string) {
   return {
     apikey: key,
     Authorization: `Bearer ${key}`,
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "x-app-api-key": appSecret
   };
 }
 
@@ -27,16 +27,15 @@ function mapRow(row: any) {
 }
 
 export async function GET() {
-  const { url, key, configured } = config();
-  if (!configured || !url || !key) {
+  const { url, key, appSecret, configured } = config();
+  if (!configured || !url || !key || !appSecret) {
     return NextResponse.json({ ok: true, configured: false, history: [] });
   }
 
-  const endpoint =
-    `${url}/rest/v1/ontology_history?project_name=eq.${encodeURIComponent(PROJECT_NAME)}&select=id,created_at,source_text,model,result_json&order=created_at.desc&limit=20`;
-
-  const res = await fetch(endpoint, {
-    headers: headers(key),
+  const res = await fetch(`${url}/rest/v1/rpc/ontology_history_list`, {
+    method: "POST",
+    headers: headers(key, appSecret),
+    body: "{}",
     cache: "no-store"
   });
 
@@ -56,8 +55,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const { url, key, configured } = config();
-  if (!configured || !url || !key) {
+  const { url, key, appSecret, configured } = config();
+  if (!configured || !url || !key || !appSecret) {
     return NextResponse.json(
       { ok: false, configured: false, error: "Supabase 환경변수가 설정되지 않았습니다." },
       { status: 503 }
@@ -76,36 +75,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const row = {
-    project_name: PROJECT_NAME,
-    source_text: text,
-    model,
-    task_name:
-      result?.workSummary?.task ||
-      result?.workSummary?.process ||
-      result?.workSummary?.subBusiness ||
-      "Ontology 분석",
-    entity_count: Array.isArray(result?.entities) ? result.entities.length : 0,
-    relation_count: Array.isArray(result?.relations) ? result.relations.length : 0,
-    work_summary: result?.workSummary ?? {},
-    entities: result?.entities ?? [],
-    relations: result?.relations ?? [],
-    attributes: result?.attributes ?? [],
-    validation: result?.validation ?? {},
-    turtle_text: result?.turtle ?? "",
-    result_json: result
-  };
-
-  const res = await fetch(`${url}/rest/v1/ontology_history`, {
+  const res = await fetch(`${url}/rest/v1/rpc/ontology_history_insert`, {
     method: "POST",
-    headers: {
-      ...headers(key),
-      Prefer: "return=representation"
-    },
-    body: JSON.stringify(row)
+    headers: headers(key, appSecret),
+    body: JSON.stringify({
+      p_source_text: text,
+      p_model: model,
+      p_result_json: result
+    })
   });
 
-  const data = await res.json().catch(() => []);
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     return NextResponse.json(
       { ok: false, configured: true, error: data?.message || "Supabase 저장에 실패했습니다." },
@@ -118,8 +98,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const { url, key, configured } = config();
-  if (!configured || !url || !key) {
+  const { url, key, appSecret, configured } = config();
+  if (!configured || !url || !key || !appSecret) {
     return NextResponse.json(
       { ok: false, configured: false, error: "Supabase 환경변수가 설정되지 않았습니다." },
       { status: 503 }
@@ -134,24 +114,19 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const endpoint =
-    `${url}/rest/v1/ontology_history?id=eq.${encodeURIComponent(id)}&project_name=eq.${encodeURIComponent(PROJECT_NAME)}`;
-
-  const res = await fetch(endpoint, {
-    method: "DELETE",
-    headers: {
-      ...headers(key),
-      Prefer: "return=minimal"
-    }
+  const res = await fetch(`${url}/rest/v1/rpc/ontology_history_delete`, {
+    method: "POST",
+    headers: headers(key, appSecret),
+    body: JSON.stringify({ p_id: id })
   });
 
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
     return NextResponse.json(
       { ok: false, configured: true, error: data?.message || "Supabase 삭제에 실패했습니다." },
       { status: res.status }
     );
   }
 
-  return NextResponse.json({ ok: true, configured: true });
+  return NextResponse.json({ ok: true, configured: true, deleted: Boolean(data) });
 }
