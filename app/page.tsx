@@ -69,9 +69,14 @@ function Quality(){const qs=[["Source Grounding","100%","PASS"],["Critical Value
 function Review(){return <><Title name="Review Center" desc="AI가 해결하지 않고 사람이 판단해야 하는 항목만 선별합니다."/><div className="card review-card"><span className="badge amber">CONFLICT</span><div><h3>퇴직연금 / 계좌이전</h3><p>처리기한 불일치: 3영업일 ↔ 5영업일</p></div><button className="btn primary">검토하기</button></div></>}
 
 type OntologyResult = {
-  entities:{id:string,type:string,name:string}[];
-  relations:{subject:string,predicate:string,object:string}[];
-  attributes:{subject:string,predicate:string,value:string}[];
+  workSummary:{
+    business:string; subBusiness:string; process:string; task:string; purpose:string; trigger:string;
+    procedure:string[]; conditions:string[]; exceptions:string[]; responsibleOrg:string; approver:string;
+    inputs:string[]; outputs:string[]; criticalValues:string[];
+  };
+  entities:{id:string,type:string,name:string,description:string,evidence:string,confidence:number}[];
+  relations:{subject:string,predicate:string,object:string,rationale:string,evidence:string,confidence:number}[];
+  attributes:{subject:string,predicate:string,value:string,normalizedValue:string,unit:string,evidence:string,confidence:number}[];
   validation:{conforms:boolean,checks:{rule:string,pass:boolean}[]};
   turtle:string;
 };
@@ -109,16 +114,29 @@ function OntologyStudio({goGraph}:{goGraph:()=>void}){
       </div>
       <div className="card"><div className="section-title">Validation Summary</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"SHACL-like Validation PASS":"Validation REVIEW"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"PASS":"REVIEW"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
     </div>
-    {result&&<div className="grid two" style={{marginTop:16}}>
-      <div className="card"><div className="section-title">Ontology Candidates</div><div className="section-sub">Entity / Relation / Attribute</div>
-        <div className="entity-list">{result.entities.map(e=><span className="entity-chip" key={e.id}><b>{e.type}</b>{e.name}</span>)}</div>
-        <table className="table" style={{marginTop:12}}><thead><tr><th>Subject</th><th>Relation</th><th>Object / Value</th></tr></thead><tbody>
-          {result.relations.map((r,i)=><tr key={i}><td>{r.subject}</td><td>{r.predicate}</td><td>{r.object}</td></tr>)}
-          {result.attributes.map((a,i)=><tr key={"a"+i}><td>{a.subject}</td><td>{a.predicate}</td><td>{a.value}</td></tr>)}
-        </tbody></table>
+    {result&&<>
+      <div className="card" style={{marginTop:16}}>
+        <div className="section-title">Work Knowledge Structure</div><div className="section-sub">업무계층·목적·Trigger·절차·조건·예외·입출력·핵심값을 구조화했습니다.</div>
+        <div className="summary-grid">
+          {[["Business",result.workSummary.business],["SubBusiness",result.workSummary.subBusiness],["Process",result.workSummary.process],["Task",result.workSummary.task],["Purpose",result.workSummary.purpose],["Trigger",result.workSummary.trigger],["Responsible Org",result.workSummary.responsibleOrg],["Approver",result.workSummary.approver]].map(([k,v])=><div className="summary-item" key={k}><label>{k}</label><b>{v||"미확인"}</b></div>)}
+        </div>
+        <div className="detail-grid">
+          <div><h4>Procedure</h4>{result.workSummary.procedure.length?result.workSummary.procedure.map((v,i)=><div className="detail-row" key={i}>{i+1}. {v}</div>):<div className="detail-row">미확인</div>}</div>
+          <div><h4>Conditions / Exceptions</h4>{[...result.workSummary.conditions.map(v=>"조건 · "+v),...result.workSummary.exceptions.map(v=>"예외 · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
+          <div><h4>Inputs / Outputs / Critical</h4>{[...result.workSummary.inputs.map(v=>"Input · "+v),...result.workSummary.outputs.map(v=>"Output · "+v),...result.workSummary.criticalValues.map(v=>"Critical · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
+        </div>
       </div>
-      <div className="card"><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={goGraph}>Knowledge Graph 보기</button><button className="btn">Human Review 요청</button></div></div>
-    </div>}
+      <div className="grid two" style={{marginTop:16}}>
+        <div className="card"><div className="section-title">Detailed Ontology Candidates</div><div className="section-sub">각 Entity/Relation에 근거문장과 신뢰도를 포함합니다.</div>
+          <div className="ontology-cards">{result.entities.map(e=><div className="ontology-card" key={e.id}><div className="ontology-card-head"><span className="entity-chip"><b>{e.type}</b>{e.name}</span><span className="confidence">{Math.round(e.confidence*100)}%</span></div><p>{e.description}</p><small>근거: {e.evidence||"없음"}</small></div>)}</div>
+        </div>
+        <div className="card"><div className="section-title">Relations & Attributes</div>
+          {result.relations.map((r,i)=><div className="relation-card" key={"r"+i}><div><b>{r.subject}</b> <span>→ {r.predicate} →</span> <b>{r.object}</b></div><p>{r.rationale}</p><small>근거: {r.evidence} · 신뢰도 {Math.round(r.confidence*100)}%</small></div>)}
+          {result.attributes.map((a,i)=><div className="relation-card" key={"a"+i}><div><b>{a.subject}</b> <span>→ {a.predicate}</span></div><p>{a.value} → <b>{a.normalizedValue}</b> {a.unit}</p><small>근거: {a.evidence} · 신뢰도 {Math.round(a.confidence*100)}%</small></div>)}
+        </div>
+      </div>
+      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={goGraph}>Knowledge Graph 보기</button><button className="btn">Human Review 요청</button></div></div>
+    </>}
   </>;
 }
 
