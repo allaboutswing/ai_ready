@@ -243,8 +243,8 @@ export async function POST(req: NextRequest) {
     "1. Decompose work into Business > SubBusiness > Process > Task whenever the text supports it.",
     "2. Identify purpose, trigger, ordered procedure, conditions, exceptions, inputs, outputs, responsible organization, approver, and critical values.",
     "3. Create entities for meaningful operational concepts, not generic nouns.",
-    "4. For every entity include a concise Korean description, exact supporting evidence phrase, and confidence 0-1."
-    "5. For every relation include a Korean rationale, exact evidence, and confidence."
+    "4. For every entity include a concise Korean description, exact supporting evidence phrase, and confidence 0-1.",
+    "5. For every relation include a Korean rationale, exact evidence, and confidence.",
     "6. Normalize deadlines, amounts, rates and thresholds. Example: '3영업일 이내' => normalizedValue='3', unit='business_day'.",
     "7. Model approval roles, exceptions, conditions, documents, inputs, outputs, and critical values as explicit nodes when supported.",
     "8. If a field is unsupported, return an empty string or empty array rather than guessing.",
