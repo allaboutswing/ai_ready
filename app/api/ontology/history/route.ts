@@ -22,6 +22,8 @@ function mapRow(row: any) {
     createdAt: row.created_at,
     text: row.source_text,
     model: row.model,
+    title: row.title || row.task_name || "Ontology 분석",
+    favorite: Boolean(row.favorite),
     result: row.result_json
   };
 }
@@ -129,4 +131,48 @@ export async function DELETE(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true, configured: true, deleted: Boolean(data) });
+}
+
+
+export async function PATCH(req: NextRequest) {
+  const { url, key, appSecret, configured } = config();
+  if (!configured || !url || !key || !appSecret) {
+    return NextResponse.json(
+      { ok: false, configured: false, error: "Supabase 환경변수가 설정되지 않았습니다." },
+      { status: 503 }
+    );
+  }
+
+  const body = await req.json().catch(() => ({}));
+  const id = String(body?.id ?? "").trim();
+  const title = body?.title === undefined ? null : String(body.title).trim();
+  const favorite = body?.favorite === undefined ? null : Boolean(body.favorite);
+
+  if (!id) {
+    return NextResponse.json(
+      { ok: false, configured: true, error: "수정할 이력 ID가 없습니다." },
+      { status: 400 }
+    );
+  }
+
+  const res = await fetch(`${url}/rest/v1/rpc/ontology_history_update`, {
+    method: "POST",
+    headers: headers(key, appSecret),
+    body: JSON.stringify({
+      p_id: id,
+      p_title: title,
+      p_favorite: favorite
+    })
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return NextResponse.json(
+      { ok: false, configured: true, error: data?.message || "Supabase 이력 수정에 실패했습니다." },
+      { status: res.status }
+    );
+  }
+
+  const saved = Array.isArray(data) ? data[0] : data;
+  return NextResponse.json({ ok: true, configured: true, item: mapRow(saved) });
 }
