@@ -81,7 +81,7 @@ type OntologyResult = {
   turtle:string;
 };
 
-function OntologyStudio({goGraph}:{goGraph:()=>void}){
+function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [text,setText]=useState("고객이 퇴직연금 계좌 이전을 신청한 경우 3영업일 이내 처리하며, 예외 발생 시 팀장 승인을 받는다.");
   const [apiKey,setApiKey]=useState("");
   const [model,setModel]=useState("gpt-4o-mini");
@@ -135,22 +135,77 @@ function OntologyStudio({goGraph}:{goGraph:()=>void}){
           {result.attributes.map((a,i)=><div className="relation-card" key={"a"+i}><div><b>{a.subject}</b> <span>→ {a.predicate}</span></div><p>{a.value} → <b>{a.normalizedValue}</b> {a.unit}</p><small>근거: {a.evidence} · 신뢰도 {Math.round(a.confidence*100)}%</small></div>)}
         </div>
       </div>
-      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={goGraph}>Knowledge Graph 보기</button><button className="btn">Human Review 요청</button></div></div>
+      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>Knowledge Graph 보기</button><button className="btn">Human Review 요청</button></div></div>
     </>}
   </>;
 }
 
-function KnowledgeGraph(){
-  return <><Title name="Knowledge Graph" desc="업무지식의 관계를 그래프로 탐색합니다."/><div className="card graph-wrap"><div className="graph-canvas">
-    <div className="g-node business" style={{left:"8%",top:"38%"}}>퇴직연금<small>Business</small></div>
-    <div className="g-line" style={{left:"22%",top:"48%",width:"18%"}}/><span className="g-label" style={{left:"27%",top:"40%"}}>belongsTo</span>
-    <div className="g-node task" style={{left:"40%",top:"35%"}}>계좌이전<small>Task</small></div>
-    <div className="g-line" style={{left:"55%",top:"32%",width:"16%",transform:"rotate(-18deg)"}}/><span className="g-label" style={{left:"58%",top:"18%"}}>approvedBy</span>
-    <div className="g-node role" style={{left:"72%",top:"10%"}}>팀장<small>Role</small></div>
-    <div className="g-line" style={{left:"55%",top:"58%",width:"16%",transform:"rotate(20deg)"}}/><span className="g-label" style={{left:"59%",top:"67%"}}>groundedIn</span>
-    <div className="g-node doc" style={{left:"72%",top:"65%"}}>업무지침 v3.2<small>Document</small></div>
-    <div className="g-attr" style={{left:"42%",top:"70%"}}>Deadline · 3영업일</div>
-  </div><div className="graph-detail"><div className="section-title">Selected Node</div><h3>계좌이전</h3><div className="field"><label>Type</label><b>Task</b></div><div className="field"><label>Business</label><b>퇴직연금</b></div><div className="field"><label>Deadline</label><b>3영업일</b></div><div className="field"><label>Approver</label><b>팀장</b></div><div className="field"><label>Source</label><b>연금업무지침 v3.2</b></div><span className="badge green">VALIDATED</span></div></div></>;
+function KnowledgeGraph({data}:{data:OntologyResult|null}){
+  if(!data){
+    return <><Title name="Knowledge Graph" desc="Ontology Studio에서 생성한 결과를 관계 그래프로 탐색합니다."/><div className="card placeholder"><div><span className="badge blue">ONTOLOGY REQUIRED</span><h2>먼저 Ontology Studio에서 지식을 생성해 주세요.</h2><p>생성된 Entity·Relation·Attribute가 이 화면의 Knowledge Graph에 동적으로 반영됩니다.</p></div></div></>;
+  }
+
+  const typeLabel:Record<string,string>={
+    Business:"업무영역",SubBusiness:"세부업무",Process:"프로세스",Task:"업무",Document:"근거문서",Rule:"규칙",Condition:"조건",
+    Exception:"예외",Organization:"담당조직",Role:"역할",Product:"상품",Customer:"고객",Approval:"승인",CriticalValue:"핵심기준값",Input:"입력",Output:"출력"
+  };
+  const relationLabel:Record<string,string>={
+    belongsTo:"소속",hasSubBusiness:"세부업무 포함",hasProcess:"프로세스 포함",hasTask:"업무 포함",handledBy:"담당",approvedBy:"승인권자",
+    hasCondition:"조건",hasException:"예외",requiresDocument:"필요문서",requiresInput:"입력",producesOutput:"출력",groundedIn:"근거",appliesTo:"적용대상"
+  };
+
+  const nodes=data.entities.slice(0,10);
+  const center=nodes.find(n=>n.type==="Task")||nodes[0];
+  const others=nodes.filter(n=>n.id!==center?.id);
+  const positions=others.map((_,i)=>{
+    const angle=(Math.PI*2*i)/Math.max(others.length,1);
+    return {left:50+34*Math.cos(angle),top:48+34*Math.sin(angle)};
+  });
+
+  return <><Title name="Knowledge Graph" desc="OpenAI가 추출한 업무지식을 실제 관계 그래프로 시각화합니다."/>
+    <div className="card" style={{marginBottom:16}}>
+      <div className="section-title">업무 지식 요약</div>
+      <div className="summary-grid">
+        {[["업무영역",data.workSummary.business],["세부업무",data.workSummary.subBusiness],["프로세스",data.workSummary.process],["업무",data.workSummary.task],["담당조직",data.workSummary.responsibleOrg],["승인권자",data.workSummary.approver]].map(([k,v])=><div className="summary-item" key={k}><label>{k}</label><b>{v||"미확인"}</b></div>)}
+      </div>
+    </div>
+    <div className="card graph-wrap">
+      <div className="graph-canvas dynamic-graph">
+        {center&&<div className="g-node task" style={{left:"43%",top:"42%"}}>{center.name}<small>{typeLabel[center.type]||center.type}</small></div>}
+        {others.map((n,i)=><div className={"g-node "+(n.type==="Business"?"business":n.type==="Role"?"role":n.type==="Document"?"doc":"generic")} style={{left:positions[i].left+"%",top:positions[i].top+"%"}} key={n.id}>{n.name}<small>{typeLabel[n.type]||n.type}</small></div>)}
+        <svg className="graph-svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+          {data.relations.filter(r=>nodes.some(n=>n.id===r.subject)&&nodes.some(n=>n.id===r.object)).map((r,i)=>{
+            const s=nodes.find(n=>n.id===r.subject); const o=nodes.find(n=>n.id===r.object);
+            const sp=s?.id===center?.id?{x:500,y:300}:positions[others.findIndex(n=>n.id===s?.id)]?{x:positions[others.findIndex(n=>n.id===s?.id)].left*10,y:positions[others.findIndex(n=>n.id===s?.id)].top*6}:{x:500,y:300};
+            const op=o?.id===center?.id?{x:500,y:300}:positions[others.findIndex(n=>n.id===o?.id)]?{x:positions[others.findIndex(n=>n.id===o?.id)].left*10,y:positions[others.findIndex(n=>n.id===o?.id)].top*6}:{x:500,y:300};
+            return <g key={i}><line x1={sp.x} y1={sp.y} x2={op.x} y2={op.y} stroke="#91a4ce" strokeWidth="2"/><text x={(sp.x+op.x)/2} y={(sp.y+op.y)/2-6} fontSize="12" fill="#52627e">{relationLabel[r.predicate]||r.predicate}</text></g>
+          })}
+        </svg>
+        <div className="graph-legend">
+          {data.attributes.map((a,i)=><span key={i} className="g-attr-chip">{a.predicate==="hasDeadline"?"처리기한":a.predicate==="hasAmount"?"금액":a.predicate==="hasRate"?"비율":"기준값"} · {a.normalizedValue||a.value} {a.unit}</span>)}
+        </div>
+      </div>
+      <div className="graph-detail">
+        <div className="section-title">업무 상세</div>
+        <h3>{data.workSummary.task||center?.name||"업무"}</h3>
+        <div className="field"><label>목적</label><b>{data.workSummary.purpose||"미확인"}</b></div>
+        <div className="field"><label>Trigger</label><b>{data.workSummary.trigger||"미확인"}</b></div>
+        <div className="field"><label>승인권자</label><b>{data.workSummary.approver||"미확인"}</b></div>
+        <div className="field"><label>담당조직</label><b>{data.workSummary.responsibleOrg||"미확인"}</b></div>
+        <div className="field"><label>근거관계</label><b>{data.relations.length}건</b></div>
+        <div className="field"><label>Entity</label><b>{data.entities.length}건</b></div>
+        <span className={"badge "+(data.validation.conforms?"green":"amber")}>{data.validation.conforms?"검증 완료":"검토 필요"}</span>
+      </div>
+    </div>
+    <div className="grid two" style={{marginTop:16}}>
+      <div className="card"><div className="section-title">관계 상세</div>{data.relations.map((r,i)=><div className="relation-card" key={i}><div><b>{data.entities.find(e=>e.id===r.subject)?.name||r.subject}</b> <span>→ {relationLabel[r.predicate]||r.predicate} →</span> <b>{data.entities.find(e=>e.id===r.object)?.name||r.object}</b></div><p>{r.rationale}</p><small>근거: {r.evidence} · 신뢰도 {Math.round(r.confidence*100)}%</small></div>)}</div>
+      <div className="card"><div className="section-title">절차·조건·예외</div>
+        {data.workSummary.procedure.map((v,i)=><div className="detail-row" key={"p"+i}>{i+1}. {v}</div>)}
+        {data.workSummary.conditions.map((v,i)=><div className="detail-row" key={"c"+i}>조건 · {v}</div>)}
+        {data.workSummary.exceptions.map((v,i)=><div className="detail-row" key={"e"+i}>예외 · {v}</div>)}
+      </div>
+    </div>
+  </>;
 }
 
 function Agents(){const as=[["Knowledge Standardizer","ACTIVE","문서 → 구조화 지식"],["Quality Validator","ACTIVE","근거·기준값 검증"],["Ontology Builder","MVP","Entity·Relation 후보 생성"],["Ontology Validator","MVP","SHACL-like 규칙 검증"],["Human Review","ACTIVE","현업 검토·승인"]];return <><Title name="Agent Center" desc="Agent별 활성화 상태와 개발 로드맵을 관리합니다."/><div className="grid quality-grid">{as.map(([n,s,d])=><div className="card" key={n}><div style={{display:"flex",justifyContent:"space-between"}}><b>{n}</b><span className={"badge "+(s==="ACTIVE"?"green":"blue")}>{s}</span></div><p className="sub">{d}</p></div>)}</div></>}
@@ -159,13 +214,14 @@ function Placeholder({page}:{page:string}){return <><Title name={page} desc="CJ 
 
 export default function Home(){
   const [page,setPage]=useState("Dashboard");
+  const [ontologyData,setOntologyData]=useState<OntologyResult|null>(null);
   let content:React.ReactNode=<Dashboard/>;
   if(page==="Knowledge Intake") content=<Intake/>;
   else if(page==="Standardization") content=<Standardize/>;
   else if(page==="Quality Center") content=<Quality/>;
   else if(page==="Review Center") content=<Review/>;
-  else if(page==="Ontology Studio") content=<OntologyStudio goGraph={()=>setPage("Knowledge Graph")}/>;
-  else if(page==="Knowledge Graph") content=<KnowledgeGraph/>;
+  else if(page==="Ontology Studio") content=<OntologyStudio goGraph={(result)=>{setOntologyData(result);setPage("Knowledge Graph");}}/>;
+  else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Agent Center") content=<Agents/>;
   else if(page!=="Dashboard") content=<Placeholder page={page}/>;
   return <Shell page={page} setPage={setPage}>{content}</Shell>
