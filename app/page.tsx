@@ -410,7 +410,7 @@ function DemoHome(){
   const [ontologyData,setOntologyData]=useState<OntologyResult>(initialResult);
   useEffect(()=>{try{const raw=localStorage.getItem(ONTO_KEY);if(raw){const data=readDemoStorage(raw);if(data.result)setOntologyData(data.result);}}catch{}},[]);
   function goGraph(result:OntologyResult){setOntologyData(result);setPage("Knowledge Graph");try{localStorage.setItem(DEMO_STORAGE+":graph",JSON.stringify(result));}catch{}}
-  useEffect(()=>{try{const graph=localStorage.getItem(DEMO_STORAGE+":graph");if(graph)setOntologyData(readDemoStorage(graph));}catch{}},[]);
+  useEffect(()=>{try{const graph=localStorage.getItem(DEMO_STORAGE+":graph");if(graph)setOntologyData(readDemoStorage(graph));}catch{localStorage.removeItem(DEMO_STORAGE+":graph");}},[]);
   let content:React.ReactNode=<DemoDashboard navigate={setPage}/>;
   if(page==="Data Assessment") content=<DocumentWorkspace key="diagnosis" initialQuery={query}/>;
   else if(page==="Knowledge Management") content=<DocumentWorkspace key="management" management/>;

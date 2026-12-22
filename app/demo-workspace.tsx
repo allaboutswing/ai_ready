@@ -15,7 +15,10 @@ const base=():Store=>({patches:{},added:[],runs:[
 function merge<T extends Row>(rows:T[],store:Store):T[]{return rows.map(r=>({...r,...store.patches[r.id]}));}
 function useStore(){
   const [store,setStore]=useState<Store>(base); const [ready,setReady]=useState(false); const [saved,setSaved]=useState(true);
-  useEffect(()=>{try{const raw=localStorage.getItem(DEMO_STORAGE);if(raw){const parsed=readDemoStorage(raw);if(parsed.patches&&Array.isArray(parsed.added)&&Array.isArray(parsed.runs)&&parsed.settings)setStore(parsed);}}catch{}setReady(true);},[]);
+  useEffect(()=>{try{const raw=localStorage.getItem(DEMO_STORAGE);if(raw){const parsed=readDemoStorage(raw,true);if(parsed.patches&&Array.isArray(parsed.added)&&Array.isArray(parsed.runs)&&parsed.settings)setStore(parsed);}}catch{}
+    // Discard only saved derived views that refer to a removed source.
+    for(const suffix of [":ontology",":manual",":graph"]){try{const key=DEMO_STORAGE+suffix;const raw=localStorage.getItem(key);if(raw){try{readDemoStorage(raw);}catch{localStorage.removeItem(key);}}}catch{}}
+    setReady(true);},[]);
   useEffect(()=>{if(ready){try{localStorage.setItem(DEMO_STORAGE,JSON.stringify(store));setSaved(true);}catch{setSaved(false);}}},[store,ready]);
   const docs=useMemo(()=>merge([...DOCUMENTS,...store.added],store),[store]);
   const manuals=useMemo(()=>merge(MANUALS,store),[store]);
