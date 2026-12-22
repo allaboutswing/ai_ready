@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,TASKS,MANUAL_STATUS,DEPARTMENTS,CHANNELS,SECURITY} from "../app/demo-data.ts";
+assert.equal(DOCUMENTS.length,12480);
+assert.equal(new Set(DOCUMENTS.map(d=>d.id)).size,12480);
+assert.equal(new Set(DOCUMENTS.map(d=>d.department)).size,DEPARTMENTS.length);
+assert.equal(new Set(DOCUMENTS.map(d=>d.channel)).size,CHANNELS.length);
+assert.equal(new Set(DOCUMENTS.map(d=>d.security)).size,SECURITY.length);
+const ownerMap=new Map(PEOPLE.map(p=>[p.name,p.department]));
+assert.ok(DOCUMENTS.every(d=>ownerMap.get(d.owner)===d.department));
+assert.ok(DOCUMENTS.every(d=>TASKS.some(t=>t.id===d.taskId)));
+const docsById=new Map(DOCUMENTS.map(d=>[d.id,d]));
+assert.ok(MANUALS.every(m=>docsById.get(m.sourceId)?.taskId===m.taskId));
+assert.equal(MANUALS.filter(m=>m.target).length,10);
+assert.deepEqual(MANUAL_STATUS.map(s=>MANUALS.filter(m=>m.status===s).length),[144,60,24,12]);
+assert.equal(PEOPLE.filter(p=>p.survey==="완료").length,272);
+assert.equal(INTERVIEWS.filter(p=>p.status==="완료").length,48);
+console.log("12 synthetic fixture assertions passed");
