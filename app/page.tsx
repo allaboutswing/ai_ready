@@ -538,9 +538,118 @@ function ManualWorkbench(){
     ["상품공통","41","진행","-","-","-","초안작성"],
     ["고객안내","33","준비","-","-","-","자료정리"]
   ];
-  return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 10개 업무를 표준화합니다."/>
-    <div className="execution-flow six">{["DEFINE","COLLECT","DRAFT","REVIEW","QUALITY","FINALIZE"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
-    <div className="grid two">
+
+  const defaultPrompt={
+    role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용하여 현업이 검토하기 쉬운 표준 업무매뉴얼 초안을 작성해.",
+    input:"[업무지침 p.17]\n퇴직연금 계좌 이전 요청은 고객 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받는다.\n\n[기존 업무매뉴얼 p.8]\n계좌이전 접수 후 관련 확인 절차를 거쳐 5영업일 이내 처리한다.",
+    task:"1. 자료에서 업무 목적, 처리 절차, 담당, 기한, 조건, 예외, 승인 기준을 원문 그대로 추출해.\n2. 동일 항목을 문서별로 비교해 상충 여부를 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 초안을 작성해.\n4. 불명확하거나 문서 간 값이 다른 항목은 '현업 확인 필요'로 분리해.",
+    output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거로 구성된 표준 업무매뉴얼 초안. 각 항목에 근거 문서와 위치를 표시하고, 별도로 상충 목록과 현업 확인 필요 목록을 제공해.",
+    constraints:"원문의 의미를 보존하고 자료에 없는 내용은 생성하지 마. 금액·비율·기한·승인권자는 원문 표현을 그대로 유지해. 자료 간 값이 다르면 임의로 하나를 선택하지 말고 모두 병기해. 근거가 없거나 최신성 확인이 필요한 경우 반드시 '현업 확인 필요'로 표시해."
+  };
+
+  const conflictPrompt={
+    role:"너는 금융투자업의 퇴직연금 업무와 내규 분석에 전문성을 갖춘 업무매뉴얼 표준화 전문가야.",
+    input:"분석 대상: 소득세법 및 개정 이력, 퇴직연금 업무지침, 영업점 매뉴얼, 고객 상담 FAQ, 표준 업무매뉴얼 양식.\n\n[관련 규정] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[업무지침] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[영업점 매뉴얼] 퇴직연금 수령 11년 차부터 퇴직소득세 40% 감면\n[고객 상담 FAQ] 퇴직연금 10년 초과 수령 시 퇴직소득세 최대 40% 감면",
+    task:"1. 문서별 퇴직연금 수령 연차에 따른 세금 감면율과 적용 조건을 추출해.\n2. 동일 업무 항목을 기준으로 문서별 내용을 비교해.\n3. 개정 이력과 시행일을 기준으로 상충 내용과 미반영 항목을 식별해.\n4. 법령·내규의 위계와 시행일을 고려하되 근거가 충분한 항목만 현행 기준 후보로 제시해.\n5. 기존 업무매뉴얼과 고객 안내 문구의 수정 필요 항목을 정리해.",
+    output:"1. 현행 세제 혜택을 반영한 표준 업무매뉴얼 초안\n2. 문서별 변경 전·후 내용, 변경 사유, 적용 근거 비교표\n3. 추가 검토가 필요한 항목과 확인 사유 목록",
+    constraints:"원문의 의미를 보존하고 임의로 내용을 생성하지 마. 변경 항목별 근거 문서와 관련 조항을 명시해. 적용 기준이 불명확하면 '현업 확인 필요'로 표시해. 문서 간 값이 다를 경우 원문 값을 모두 병기해."
+  };
+
+  const [prompt,setPrompt]=useState(defaultPrompt);
+  const [apiKey,setApiKey]=useState("");
+  const [model,setModel]=useState("gpt-4o-mini");
+  const [loading,setLoading]=useState(false);
+  const [promptResult,setPromptResult]=useState<any>(null);
+  const [promptError,setPromptError]=useState("");
+  const [version,setVersion]=useState("v0.1");
+
+  const updatePrompt=(key:keyof typeof defaultPrompt,value:string)=>setPrompt(p=>({...p,[key]:value}));
+
+  async function runPrompt(){
+    setLoading(true); setPromptError("");
+    try{
+      const res=await fetch("/api/manual/draft",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-openai-api-key":apiKey},
+        body:JSON.stringify({...prompt,model})
+      });
+      const data=await res.json();
+      if(!res.ok||!data.ok) throw new Error(data?.error||"AI 초안 생성에 실패했습니다.");
+      setPromptResult(data.result);
+      const next=Number(version.replace("v",""))+0.1;
+      setVersion("v"+next.toFixed(1));
+    }catch(e:any){setPromptError(e?.message||"실행 중 오류가 발생했습니다.");}
+    finally{setLoading(false);}
+  }
+
+  return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → Prompt 설계 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 업무매뉴얼을 표준화합니다."/>
+    <div className="execution-flow six">{["DEFINE","COLLECT","PROMPT","DRAFT","REVIEW","QUALITY"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
+
+    <div className="card prompt-designer">
+      <div className="prompt-head">
+        <div><div className="section-title">Manual Draft Prompt Designer</div><div className="section-sub">5구획 템플릿을 고정해 모델이 바뀌어도 같은 방식으로 초안을 생성합니다.</div></div>
+        <div className="actions">
+          <button className="btn" onClick={()=>{setPrompt(defaultPrompt);setPromptResult(null);}}>기본 예시</button>
+          <button className="btn" onClick={()=>{setPrompt(conflictPrompt);setPromptResult(null);}}>상충 해소 예시</button>
+          <span className="badge blue">{version}</span>
+        </div>
+      </div>
+
+      <div className="prompt-grid">
+        <div className="prompt-editor">
+          {[
+            ["role","01 역할","AI가 어떤 전문가 역할로 초안을 작성할지 정의"],
+            ["input","02 입력 자료","업무 단위로 모은 원문과 표준 양식"],
+            ["task","03 수행 업무","추출·비교·상충 탐지·초안 작성 절차"],
+            ["output","04 출력 형식","표준 매뉴얼·근거·상충·확인 필요 목록"],
+            ["constraints","05 제약 조건","원문 보존·비생성·근거·핵심값 보호"]
+          ].map(([key,label,help])=><div className="prompt-field" key={key}><label><b>{label}</b><span>{help}</span></label><textarea value={(prompt as any)[key]} onChange={e=>updatePrompt(key as keyof typeof defaultPrompt,e.target.value)} /></div>)}
+        </div>
+
+        <div className="prompt-runner">
+          <div className="section-title">실행 설정</div>
+          <label className="review-label">AI Model</label>
+          <select className="ontology-input" value={model} onChange={e=>setModel(e.target.value)}><option value="gpt-4o-mini">gpt-4o-mini</option><option value="gpt-4o">gpt-4o</option></select>
+          <label className="review-label" style={{marginTop:10}}>OpenAI API Key</label>
+          <input className="ontology-input" type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder="실행 시에만 사용 · 저장하지 않음"/>
+          <div className="prompt-policy">
+            <b>Prompt Guardrails</b>
+            <span>✓ 원문 밖 내용 생성 금지</span>
+            <span>✓ 금액·비율·기한·승인권자 원문 보존</span>
+            <span>✓ 상충 값 모두 병기</span>
+            <span>✓ 근거 부족 시 현업 확인 필요</span>
+            <span>✓ 문장별 근거 연결</span>
+          </div>
+          <button className="btn primary prompt-run-btn" onClick={runPrompt} disabled={loading}>{loading?"AI 초안 생성 중...":"Prompt 실행 → AI 초안 생성"}</button>
+          {promptError&&<div className="decision-box rejected">{promptError}</div>}
+        </div>
+      </div>
+    </div>
+
+    {promptResult&&<div className="card prompt-result">
+      <div className="prompt-head"><div><div className="section-title">AI Draft Result</div><div className="section-sub">자동 확정이 아니라 현업 검토 전 초안입니다.</div></div><span className="badge amber">현업 검토 필요</span></div>
+      <div className="grid two">
+        <div>
+          <h3>{promptResult.manual?.title||"표준 업무매뉴얼 초안"}</h3>
+          <div className="field"><label>목적</label><b>{promptResult.manual?.purpose||"-"}</b></div>
+          <div className="field"><label>범위</label><b>{promptResult.manual?.scope||"-"}</b></div>
+          <div className="section-title" style={{marginTop:14}}>처리 절차</div>
+          {(promptResult.manual?.procedure||[]).map((v:string,i:number)=><div className="detail-row" key={i}>{i+1}. {v}</div>)}
+          <div className="section-title" style={{marginTop:14}}>핵심 기준값</div>
+          {(promptResult.manual?.criticalValues||[]).map((v:string,i:number)=><div className="detail-row" key={i}>{v}</div>)}
+        </div>
+        <div>
+          <div className="section-title">상충 항목</div>
+          {(promptResult.conflicts||[]).length===0?<div className="demo-note">탐지된 상충 없음</div>:(promptResult.conflicts||[]).map((x:any,i:number)=><div className="conflict-item" key={i}><b>{x.topic}</b><span>{(x.values||[]).join(" ↔ ")}</span><small>{x.reason}</small></div>)}
+          <div className="section-title" style={{marginTop:16}}>현업 확인 필요</div>
+          {(promptResult.reviewItems||[]).length===0?<div className="demo-note">확인 필요 항목 없음</div>:(promptResult.reviewItems||[]).map((x:any,i:number)=><div className="review-item-mini" key={i}><span className={"badge "+(x.priority==="HIGH"?"red":x.priority==="MEDIUM"?"amber":"blue")}>{x.priority}</span><div><b>{x.item}</b><small>{x.reason}</small></div></div>)}
+        </div>
+      </div>
+      <div className="section-title" style={{marginTop:16}}>근거 연결</div>
+      <table className="table"><thead><tr><th>항목</th><th>출처</th><th>원문 근거</th></tr></thead><tbody>{(promptResult.evidence||[]).map((x:any,i:number)=><tr key={i}><td>{x.item}</td><td>{x.source}</td><td>{x.quote}</td></tr>)}</tbody></table>
+    </div>}
+
+    <div className="grid two" style={{marginTop:16}}>
       <div className="card"><div className="section-title">표준 업무매뉴얼 양식</div>{[
         ["업무 정의","목적·범위·상품/제도·시스템·부서"],
         ["처리 절차","제도와 프로세스를 분리하여 기술"],
@@ -557,6 +666,7 @@ function ManualWorkbench(){
         ["모델 비종속","입력·출력 형식을 고정해 재사용"]
       ].map(([a,b])=><div className="standard-row" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
     </div>
+
     <div className="card" style={{marginTop:16}}><div className="section-title">10개 업무 표준화 Portfolio <span className="badge blue">Demo Data</span></div><table className="table"><thead><tr><th>업무</th><th>원문</th><th>AI 초안</th><th>현업검토</th><th>Gate</th><th>승인</th><th>상태</th></tr></thead><tbody>{businesses.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===6?<span className={"badge "+(v==="확정"?"green":v==="검토중"?"amber":"blue")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
