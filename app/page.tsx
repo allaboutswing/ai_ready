@@ -2,11 +2,22 @@
 import { useEffect, useState } from "react";
 
 const menu = [
-  ["Dashboard","HOME"],["Knowledge Intake","WORKSPACE"],["Data Diagnosis","WORKSPACE"],["Business Definition","WORKSPACE"],
-  ["Standardization","WORKSPACE"],["Quality Center","WORKSPACE"],["Review Center","WORKSPACE"],["Participation Monitor","WORKSPACE"],
-  ["Knowledge Governance","GOVERNANCE"],["Ontology Studio","GOVERNANCE"],["Knowledge Graph","GOVERNANCE"],
-  ["Platform Requirements","GOVERNANCE"],["PoC Evaluation","GOVERNANCE"],
-  ["Agent Center","ADMINISTRATION"],["Settings","ADMINISTRATION"]
+  ["Dashboard","HOME"],
+  ["Methodology Map","METHODS"],
+  ["Diagnosis Framework","METHODS"],
+  ["Diagnosis Execution","METHODS"],
+  ["Management Framework","METHODS"],
+  ["Manual Standardization","METHODS"],
+  ["Quality Gate","METHODS"],
+  ["Change Management","METHODS"],
+  ["Participation Monitor","PROJECT"],
+  ["Deliverables & Milestones","PROJECT"],
+  ["Requirements Traceability","PROJECT"],
+  ["PoC Evaluation","FUTURE VALIDATION"],
+  ["Ontology Design","FUTURE VALIDATION"],
+  ["Knowledge Graph","FUTURE VALIDATION"],
+  ["Agent Center","ADMINISTRATION"],
+  ["Settings","ADMINISTRATION"]
 ];
 
 const kpis = [
@@ -279,7 +290,7 @@ function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>
       setError("OpenAI API 호출 중 오류가 발생했습니다.");
     } finally { setLoading(false); }
   }
-  return <><Title name="Ontology Studio" desc="메타데이터·분류체계 기반의 Ontology 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
+  return <><Title name="Ontology Design" desc="메타데이터·분류체계 기반의 Ontology 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
     <div className="ontology-layout">
       <div className="card history-panel">
         <div className="section-title">최근 Ontology 분석</div>
@@ -425,6 +436,186 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 }
 
 
+
+function MethodologyMap(){
+  const stages=[
+    ["01","진단 방법론","DR-01~03","AI가 쓸 수 있는가?","A~D 판정·책임 공백·중복 그룹","M2"],
+    ["02","관리 방법론","GR-01~06","시스템이 지킬 수 있는가?","분류·메타·등급·관리 프로세스","M3"],
+    ["03","업무매뉴얼 표준화","MR-01~10","업무가 늘어도 같은 방식인가?","표준 업무매뉴얼 10개·품질게이트","M3"],
+    ["04","구축 요건 도출","SR-01~07","해석 없이 구축되는가?","구축 요건서·목표 아키텍처·PoC","M4"]
+  ];
+  return <><Title name="Methodology Map" desc="진단 → 관리 → 표준화 → 구축요건을 하나의 근거 연결선으로 관리합니다."/>
+    <div className="method-banner"><b>AI-Ready Knowledge Standard</b><span>사람과 AI가 같은 기준으로 사용하는 지식 기반</span></div>
+    <div className="method-stage-grid">{stages.map(([n,t,r,q,out,m])=><div className="card method-stage" key={n}><div className="method-no">{n}</div><span className="badge blue">{r}</span><h3>{t}</h3><p className="method-question">{q}</p><div className="method-output"><label>핵심 산출</label><b>{out}</b></div><small>Milestone {m}</small></div>)}</div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">방법론 공통 요건</div><div className="common-grid">{[
+      ["정합성","미래에셋증권 문제·목적과 원문 근거 일치"],
+      ["범용성","업무·자료 형태와 무관하게 동일 절차 반복"],
+      ["확장성","10개 업무에서 전사 업무로 확대"],
+      ["현실성","4개월·현업 부담 최소화 범위에서 실행"],
+      ["지속 가능성","정의서·프롬프트로 종료 후 자체 운영"]
+    ].map(([a,b])=><div key={a}><b>{a}</b><span>{b}</span></div>)}</div></div>
+    <div className="card fde-flow" style={{marginTop:16}}><div className="section-title">FDE 수행 체계</div><div className="role-grid">{[
+      ["R1 · KPMG 업무 전담","자료 정리·초안 작성·공통 Pool 운영"],
+      ["R2 · KPMG 방법론 Lead","진단·관리·표준화 기준 수립·품질 검토"],
+      ["R3 · CJ 품질검증","독립 품질평가·원문 대조·품질지표 측정"],
+      ["모비젠 FDE","현장 기술지원·데이터 처리 검증·PoC·구축요건 구체화"],
+      ["미래에셋 현업","업무 기준 확인·검토·최종 승인"]
+    ].map(([a,b])=><div className="role-card" key={a}><b>{a}</b><span>{b}</span></div>)}</div></div>
+  </>;
+}
+
+function DiagnosisFramework(){
+  const perspectives=[
+    ["A","Assetization","수집 단위와 지식 단위 불일치","지식화할 실제 자산의 범위는?"],
+    ["R","Relationship","문서 간 관계 정보 부재","문서 간 관계와 변경 영향 범위는?"],
+    ["C","Context","업무 활용 맥락 미반영","어떤 업무에서 언제 사용하는 문서인가?"],
+    ["G","Granularity","분류·메타 상세 수준 불균형","어느 수준까지 분류·관리할 것인가?"]
+  ];
+  return <><Title name="Diagnosis Framework" desc="금융권 AI 구축 경험에서 도출한 4대 관점으로 8개 정보채널의 AI 활용 적합성을 진단합니다."/>
+    <div className="diag-perspectives">{perspectives.map(([k,en,issue,q])=><div className="card perspective-card" key={k}><div className="perspective-key">{k}</div><div><h3>{en}</h3><b>{issue}</b><p>{q}</p></div></div>)}</div>
+    <div className="grid two" style={{marginTop:16}}>
+      <div className="card"><div className="section-title">3대 진단 Key Point</div>{[
+        ["01","원천 문서와 실제 업무 지식 대조","본문·첨부 구조, 원문·추출본, 필수 판단 조건·예외·근거 확인"],
+        ["02","문서 관계 및 변경 영향도 검증","공문·매뉴얼·서식·상담문구 관계와 개정 영향 범위 확인"],
+        ["03","분류·메타데이터 기준 비교 검증","분류 깊이·검색 결과·필수값 결측·관리 부담 비교"]
+      ].map(([n,t,d])=><div className="keypoint-row" key={n}><span>{n}</span><div><b>{t}</b><p>{d}</p></div></div>)}</div>
+      <div className="card"><div className="section-title">AI 활용 등급 A~D</div>{[
+        ["A","바로 사용","즉시 표준화 가능","green"],
+        ["B","정비 후 사용","관리기준 우선 적용","blue"],
+        ["C","변환 필요","자료 처리 기준(MR-06) 적용","amber"],
+        ["D","대상 제외","이관 제외·보관","gray"]
+      ].map(([g,t,d,cl])=><div className="grade-row" key={g}><span className={"grade "+cl}>{g}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div>
+    </div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">공통 판정 기준</div><div className="judgement-grid">{[
+      ["충족","필수 정보와 관리 기준 충족","green"],
+      ["보완 필요","누락·오류·관리 절차 미흡","amber"],
+      ["미확인","자료·권한 부족으로 판정 보류","blue"],
+      ["해당 없음","해당 문서에 적용되지 않는 항목","gray"]
+    ].map(([a,b,cl])=><div key={a}><span className={"badge "+cl}>{a}</span><p>{b}</p></div>)}</div></div>
+  </>;
+}
+
+function DiagnosisExecution(){
+  const channels=[["WM게시판","게시형","전수","A/B"],["Mi-Square","게시형","표본","B"],["그룹웨어","게시형","전수","B/C"],["KMS","텍스트형","전수","A/B"],["Confluence","위키형","전수","A"],["Jira","이슈형","표본","B"],["파일서버","파일형","층화표본","B/C"],["플로우","게시형","층화표본","B/C"]];
+  return <><Title name="Diagnosis Execution" desc="데이터·업무 투트랙으로 메타데이터 수집, 표본 파싱, 설문·인터뷰, 판정·원인분석을 수행합니다."/>
+    <div className="execution-flow">{["진단 계획 수립","메타데이터 수집","표본 Parsing","설문·인터뷰","판정·원인 분석","진단 결과서(M2)"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
+    <div className="grid two">
+      <div className="card"><div className="section-title">Data Driven</div>{[
+        ["① 데이터 원천","자료 유형·건수·권한·관리 상태","전체 자료 목록 / 자산화 범위"],
+        ["② 문서 내용","추출 여부·중복·최신성·관계·불일치","A~D 등급 / 중복·상충 의심 목록"]
+      ].map(([a,b,d])=><div className="track-card" key={a}><b>{a}</b><p>{b}</p><small>{d}</small></div>)}</div>
+      <div className="card"><div className="section-title">Business Driven</div><div className="track-card"><b>③ 업무 필요지식</b><p>작성·사용·보관 방식, 개정·승인·폐기 절차, 실제 업무 사례와 문서 내용 대조</p><small>업무별 필요지식 / 근거문서 / 관리 개선사항</small></div><div className="survey-box"><b>현업 부담 최소화</b><span>설문 쟁점당 5분 이내 · 인터뷰 회당 15분 이내</span><small>미해결 쟁점만 선별 인터뷰</small></div></div>
+    </div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">8개 정보채널 진단 계획</div><table className="table"><thead><tr><th>채널</th><th>유형</th><th>진단 방식</th><th>예상 등급</th></tr></thead><tbody>{channels.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className="badge blue">{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">진단 산출물</div><div className="deliverable-grid">{["판정 기준·측정 지표","원천 ID·판정 근거","표본 선정 이력","설문·인터뷰 가이드","진단 결과서·검증 양식","재검증 기준선·재진단 절차"].map(v=><span key={v}>{v}</span>)}</div></div>
+  </>;
+}
+
+function ManagementFramework(){
+  return <><Title name="Management Framework" desc="진단 결과를 분류체계·표준 메타데이터·관리 프로세스·지식 오너 체계로 전환합니다."/>
+    <div className="management-grid">{[
+      ["GR-02","분류 체계·관리 기준","버전·보존·폐기·열람 범위·작성 형식","분류별 관리 기준"],
+      ["GR-03","표준 메타데이터","업무·분류·대상·담당부서·작성/승인자·시행/개정일·버전·근거","직접 입력 최소화"],
+      ["GR-04","관리 프로세스","생성 → 확인 → 승인 → 게시 → 개정 → 폐기","변경 영향·AI 활용 통제"],
+      ["GR-05","조직 체계·역할","지식 오너·작성자·승인자·변경관리자","책임 공백 제거"]
+    ].map(([id,t,d,o])=><div className="card" key={id}><span className="badge blue">{id}</span><h3>{t}</h3><p>{d}</p><small>{o}</small></div>)}</div>
+    <div className="grid two" style={{marginTop:16}}>
+      <div className="card"><div className="section-title">표준 메타데이터</div><div className="metadata-grid">{[
+        ["업무","퇴직연금"],["세부업무","계좌이전"],["분류","업무매뉴얼"],["대상","직원"],["담당부서","연금업무팀"],["작성자","자동 추출"],["승인자","본부장"],["시행일","2026-10-01"],["개정일","2026-09-20"],["버전","v3.2"],["지식등급","핵심"],["보안등급","내부"]
+      ].map(([a,b])=><div key={a}><label>{a}</label><b>{b}</b></div>)}</div></div>
+      <div className="card"><div className="section-title">Knowledge Lifecycle</div><div className="lifecycle">{["생성","확인","승인","게시","개정","폐기"].map((v,i)=><span key={v}>{v}{i<5&&<b>→</b>}</span>)}</div><div className="section-title" style={{marginTop:18}}>지식 오너 원칙</div><p className="sub">업무매뉴얼마다 최종 책임 부서를 하나로 지정하고, 개정 영향 대상과 완료 확인 책임을 분리합니다.</p></div>
+    </div>
+  </>;
+}
+
+function ManualWorkbench(){
+  const businesses=[
+    ["퇴직연금","42","완료","완료","PASS","승인","확정"],
+    ["ISA","38","완료","진행","-","-","검토중"],
+    ["펀드","51","진행","-","-","-","초안작성"],
+    ["고객/계좌","46","완료","진행","-","-","검토중"],
+    ["해외주식","44","진행","-","-","-","초안작성"],
+    ["채권","37","준비","-","-","-","자료정리"],
+    ["출납","35","준비","-","-","-","자료정리"],
+    ["연금지급","39","완료","완료","PASS","승인","확정"],
+    ["상품공통","41","진행","-","-","-","초안작성"],
+    ["고객안내","33","준비","-","-","-","자료정리"]
+  ];
+  return <><Title name="Manual Standardization" desc="업무 정의 → 자료 정리 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 10개 업무를 표준화합니다."/>
+    <div className="execution-flow six">{["DEFINE","COLLECT","DRAFT","REVIEW","QUALITY","FINALIZE"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
+    <div className="grid two">
+      <div className="card"><div className="section-title">표준 업무매뉴얼 양식</div>{[
+        ["업무 정의","목적·범위·상품/제도·시스템·부서"],
+        ["처리 절차","제도와 프로세스를 분리하여 기술"],
+        ["기준값","금액·비율·기한을 표 구조로 정형화"],
+        ["조건·예외","분기 처리표로 결과가 달라지는 조건 명시"],
+        ["용어·동의어","사람과 AI가 같은 의미로 읽도록 고정"],
+        ["근거","문서·쪽·조항 단위 출처 연결"]
+      ].map(([a,b])=><div className="standard-row" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
+      <div className="card"><div className="section-title">AI 초안 작성 원칙</div>{[
+        ["원문 의미 보존","자료에 없는 내용은 생성하지 않음"],
+        ["근거 표시","서술마다 근거 문서·쪽 표기"],
+        ["상충 병기","자료 간 값이 다르면 모두 표시"],
+        ["확인 필요","근거 불충분·최신성 불명확 항목 분리"],
+        ["모델 비종속","입력·출력 형식을 고정해 재사용"]
+      ].map(([a,b])=><div className="standard-row" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
+    </div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">10개 업무 표준화 Portfolio <span className="badge blue">Demo Data</span></div><table className="table"><thead><tr><th>업무</th><th>원문</th><th>AI 초안</th><th>현업검토</th><th>Gate</th><th>승인</th><th>상태</th></tr></thead><tbody>{businesses.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===6?<span className={"badge "+(v==="확정"?"green":v==="검토중"?"amber":"blue")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+  </>;
+}
+
+function QualityGate(){
+  const metrics=[
+    ["원문 의미 보존율","98%","의미 보존","원문 대조 시 누락·왜곡 여부"],
+    ["근거 표시율","100%","근거 일치","매뉴얼 항목별 근거 위치 표시"],
+    ["근거 일치율","99%","근거 일치","표시 근거와 내용의 실제 일치"],
+    ["재현성","97%","재현성","동일 원문·프롬프트 재실행 일치"],
+    ["질의 정확도","96%","업무 활용성","검증 Q&A Set 정답 일치"],
+    ["중요 정보 오류","0건","업무 활용성","금액·비율·기한·승인권 오류"],
+    ["현업 승인율","90%","업무 활용성","담당 부서 승인 업무 / 대상 10개"]
+  ];
+  return <><Title name="Quality Gate" desc="4대 품질기준·7개 정량지표와 담당 부서 합의로 표준 업무매뉴얼 통과 여부를 판정합니다."/>
+    <div className="gate-process">{["1차 제안사 자체 검토","2차 현업 검토","3차 품질 게이트","담당 부서 승인","M3 결과서"].map((v,i)=><span key={v}>{v}{i<4&&<b>→</b>}</span>)}</div>
+    <div className="grid quality-grid">{metrics.map(([a,b,c,d])=><div className="card quality-item" key={a}><span className="badge blue">{c}</span><h3>{a}</h3><div className="big">{b}</div><p>{d}</p></div>)}</div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">Gate 판정 원칙</div><div className="gate-rule-grid"><div><span className="badge green">통과</span><b>지표 기준 충족 + 담당 부서 합의</b></div><div><span className="badge amber">재작업</span><b>미통과 시 1차 검토부터 반복</b></div><div><span className="badge blue">인수</span><b>미래에셋증권 승인 → 품질 검증 결과서(M3)</b></div></div></div>
+  </>;
+}
+
+function ChangeManagement(){
+  return <><Title name="Change Management" desc="현업은 처음부터 작성하지 않고, 수행팀이 만든 초안의 확인·승인에 집중하도록 참여 부담을 최소화합니다."/>
+    <div className="grid two">
+      <div className="card"><div className="section-title">Before → After</div>{[
+        ["자료","흩어진 자료를 직접 찾아 정리","보유 자료만 제공"],
+        ["작성","양식 없이 처음부터 작성","AI 초안의 확인 필요 항목만 검토"],
+        ["최신본","담당자에게 일일이 문의","게시 상태·시행일 기준으로 판단"],
+        ["개정","수작업으로 수정 위치 탐색","영향 매뉴얼 목록으로 대상 확인"],
+        ["질의","담당자 개별 문의","단일 질의 창구 + FDE 기술 지원"]
+      ].map(([a,b,d])=><div className="before-after" key={a}><b>{a}</b><span>{b}</span><strong>→</strong><span>{d}</span></div>)}</div>
+      <div className="card"><div className="section-title">주간 협업 주기</div><div className="weekly-cycle">{[
+        ["월","자료 요청"],["화~수","초안 작성"],["목","현업 검토 30~60분"],["금","반영·공유"]
+      ].map(([d,t])=><div key={d}><b>{d}</b><span>{t}</span></div>)}</div><div className="section-title" style={{marginTop:18}}>현업 참여 원칙</div><p className="sub">착수 2주 이내 부서별 역할·일정·자료 제공·합의 방식을 안내하고, 대상 업무나 자료 규모가 바뀌면 일정을 갱신합니다.</p></div>
+    </div>
+  </>;
+}
+
+function DeliverablesMilestones(){
+  const rows=[
+    ["M1","진단 설계·업무정의","진단 계획서 · 업무 정의서 · 표준 양식 초안 · 프롬프트 1차","진행","78%"],
+    ["M2","진단 결과 확정·초안 전달","진단 결과서 · 진단 방법론 정의서 · 업무별 초안 · 현업 검토","대기","42%"],
+    ["M3","관리/표준화 확정","관리 방법론 정의서 · 표준화 방법론 정의서 · 표준 업무매뉴얼 10개 · 품질 결과서","대기","18%"],
+    ["M4","전사 적용·후속 구축 준비","전사 적용 방안 · 구축 요건서 · PoC 결과 · 구축 사업 근거 자료","대기","8%"]
+  ];
+  return <><Title name="Deliverables & Milestones" desc="M1~M4 산출물과 방법론 확정 상태를 프로젝트 수행 관점에서 추적합니다."/>
+    <div className="card"><table className="table"><thead><tr><th>Milestone</th><th>목표</th><th>주요 산출물</th><th>상태</th><th>진척</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="진행"?"blue":"gray")}>{v}</span>:i===4?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">방법론 정의서 확정 상태</div><div className="common-grid">{[
+      ["진단 방법론","M2 확정","재진단 가능한 기준·절차"],
+      ["관리 방법론","M3 확정","분류·메타·프로세스·조직"],
+      ["표준화 방법론","M3 확정","업무 정의·양식·프롬프트·Gate"],
+      ["구축 요건","M4 확정","목표 아키텍처·이관·PoC·근거자료"]
+    ].map(([a,b,d])=><div key={a}><b>{a}</b><span>{b} · {d}</span></div>)}</div></div>
+  </>;
+}
+
 function DataDiagnosis(){
   const channels=[["WM게시판","86","게시글·첨부파일","최신성·첨부 중복","양호"],["Mi-Square","74","업무 게시판·문서","업무 분류·Owner","검토"],["그룹웨어","69","공문·결재문서","승인·시행일","양호"],["KMS","61","업무지식·매뉴얼","중복·구버전","검토"],["Confluence","58","페이지·첨부","페이지 관계·링크","양호"],["Jira","43","이슈·처리이력","Task 연결","양호"],["파일서버","72","PDF·DOCX·XLSX","중복·권한·OCR","검토"],["플로우","22","협업자료·첨부","최신성·Owner","검토"]];
   return <><Title name="Data Diagnosis" desc="8개 정보채널의 비정형 지식자산을 진단하고 AI-Ready 적합성을 평가합니다."/>
@@ -534,7 +725,16 @@ export default function Home(){
     }catch{}
   },[]);
   let content:React.ReactNode=<Dashboard/>;
-  if(page==="Knowledge Intake") content=<Intake/>;
+  if(page==="Methodology Map") content=<MethodologyMap/>;
+  else if(page==="Diagnosis Framework") content=<DiagnosisFramework/>;
+  else if(page==="Diagnosis Execution") content=<DiagnosisExecution/>;
+  else if(page==="Management Framework") content=<ManagementFramework/>;
+  else if(page==="Manual Standardization") content=<ManualWorkbench/>;
+  else if(page==="Quality Gate") content=<QualityGate/>;
+  else if(page==="Change Management") content=<ChangeManagement/>;
+  else if(page==="Deliverables & Milestones") content=<DeliverablesMilestones/>;
+  else if(page==="Requirements Traceability") content=<PlatformRequirements/>;
+  else if(page==="Knowledge Intake") content=<Intake/>;
   else if(page==="Data Diagnosis") content=<DataDiagnosis/>;
   else if(page==="Business Definition") content=<BusinessDefinition/>;
   else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Review Center");}}/>;
@@ -542,7 +742,7 @@ export default function Home(){
   else if(page==="Review Center") content=<Review/>;
   else if(page==="Participation Monitor") content=<ParticipationMonitor/>;
   else if(page==="Knowledge Governance") content=<KnowledgeGovernance/>;
-  else if(page==="Ontology Studio") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
+  else if(page==="Ontology Design") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Platform Requirements") content=<PlatformRequirements/>;
   else if(page==="PoC Evaluation") content=<PoCEvaluation/>;
