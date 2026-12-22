@@ -703,7 +703,7 @@ function Settings(){
     <div className="settings-grid">
       {[
         ["Workspace","Mirae Asset AI-Ready","사업명 / 기본 업무영역 / 담당 조직"],
-        ["AI Model","AI Model","승인 AI 환경","모델·API 사용 정책"],
+        ["AI Model","승인 AI 환경","모델·API 사용 정책"],
         ["Quality Gate","중요 정보 오류 0건","품질 기준 충족 + 현업 합의"],
         ["History Storage","Supabase","Ontology 분석 이력 영구 저장"],
         ["Retention","365일","분석 이력 및 감사로그 보존기간"],
@@ -723,4 +723,29 @@ function Agents(){
   </>;
 }
 
+export default function Home(){
+  const [page,setPage]=useState("Dashboard");
+  const [ontologyData,setOntologyData]=useState<OntologyResult|null>(SAMPLE_ONTOLOGY);
+
+  useEffect(()=>{
+    try{
+      const saved=localStorage.getItem("ai-ready:ontology:result");
+      if(saved) setOntologyData(JSON.parse(saved));
+    }catch{}
+  },[]);
+
+  let content:React.ReactNode=<Dashboard/>;
+  if(page==="Data Assessment") content=<DiagnosisFramework/>;
+  else if(page==="Knowledge Management") content=<ManagementFramework/>;
+  else if(page==="Manual Studio") content=<ManualWorkbench/>;
+  else if(page==="Quality Gate") content=<QualityGate/>;
+  else if(page==="Field Collaboration") content=<ChangeManagement/>;
+  else if(page==="Project Control") content=<DeliverablesMilestones/>;
+  else if(page==="Platform Design") content=<PlatformRequirements/>;
+  else if(page==="PoC Lab") content=<PoCEvaluation/>;
+  else if(page==="Ontology Design") content=<OntologyStudio goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
+  else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
+  else if(page==="Agent Center") content=<Agents/>;
+  else if(page==="Settings") content=<Settings/>;
+  return <Shell page={page} setPage={setPage}>{content}</Shell>;
 }
