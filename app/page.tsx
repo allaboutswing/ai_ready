@@ -42,7 +42,7 @@ function Shell({page,setPage,children}:{page:string,setPage:(p:string)=>void,chi
         </div>
       </header>
       <div className="content">{children}</div>
-      <div className="global-demo-note"><b>Demo Data</b> · 본 화면은 예시 데이터입니다. 승인된 AI·보안 환경 내 협의 범위로 활용하며, 고객 원문은 외부 Demo 환경에 입력하지 않습니다.</div>
+      <div className="global-demo-note"><b>FAKE / Demo Data</b> · 본 화면의 문서명, 부서명, 수치, 진단결과, 품질점수, PoC 결과는 모두 시연용 가상 데이터입니다. 실제 미래에셋증권 고객 원문과 운영 데이터는 외부 Demo 환경에 입력하지 않습니다.</div>
     </main>
   </div>
 }
@@ -468,7 +468,7 @@ function DiagnosisFramework(){
     ["C","Context","업무 활용 맥락 미반영","어떤 업무에서 언제 사용하는 문서인가?"],
     ["G","Granularity","분류·메타 상세 수준 불균형","어느 수준까지 분류·관리할 것인가?"]
   ];
-  return <><Title name="Data Assessment" desc="8개 정보채널의 비정형 데이터를 업무·문서·관계·분류 관점에서 진단하고 AI 활용 가능성을 평가합니다."/>
+  return <><Title name="Data Assessment" desc="8개 정보채널의 비정형 데이터를 업무·문서·관계·분류 관점에서 진단하고 AI 활용 가능성을 평가합니다."/><div className="demo-note"><b>FAKE / Demo Data</b> · 아래 채널, 문서, 등급, 이슈는 실제 고객 데이터가 아닌 기능 시연용 예시입니다.</div>
     <div className="diag-perspectives">{perspectives.map(([k,en,issue,q])=><div className="card perspective-card" key={k}><div className="perspective-key">{k}</div><div><h3>{en}</h3><b>{issue}</b><p>{q}</p></div></div>)}</div>
     <div className="grid two" style={{marginTop:16}}>
       <div className="card"><div className="section-title">3대 진단 Key Point</div>{[
@@ -509,7 +509,7 @@ function DiagnosisExecution(){
 }
 
 function ManagementFramework(){
-  return <><Title name="Knowledge Management" desc="진단 결과를 분류체계·표준 메타데이터·관리 프로세스·지식 오너 체계로 전환합니다."/>
+  return <><Title name="Knowledge Management" desc="진단 결과를 분류체계·표준 메타데이터·관리 프로세스·지식 오너 체계로 전환합니다."/><div className="demo-note"><b>FAKE / Demo Data</b> · 메타데이터, Owner, 승인자, 보안등급은 시연용 가상 값입니다.</div>
     <div className="management-grid">{[
       ["분류체계","분류 체계·관리 기준","버전·보존·폐기·열람 범위·작성 형식","분류별 관리 기준"],
       ["메타데이터","표준 메타데이터","업무·분류·대상·담당부서·작성/승인자·시행/개정일·버전·근거","직접 입력 최소화"],
@@ -541,7 +541,7 @@ function ManualWorkbench(){
 
   const defaultPrompt={
     role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용하여 현업이 검토하기 쉬운 표준 업무매뉴얼 초안을 작성해.",
-    input:"[업무지침 p.17]\n퇴직연금 계좌 이전 요청은 고객 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받는다.\n\n[기존 업무매뉴얼 p.8]\n계좌이전 접수 후 관련 확인 절차를 거쳐 5영업일 이내 처리한다.",
+    input:"[업무지침 p.17]\n[가상 예시] 퇴직연금 계좌 이전 요청은 고객 신청 접수 후 3영업일 이내 처리한다. 예외사항 발생 시 팀장 승인을 받는다.\n\n[기존 업무매뉴얼 p.8]\n계좌이전 접수 후 관련 확인 절차를 거쳐 5영업일 이내 처리한다.",
     task:"1. 자료에서 업무 목적, 처리 절차, 담당, 기한, 조건, 예외, 승인 기준을 원문 그대로 추출해.\n2. 동일 항목을 문서별로 비교해 상충 여부를 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 초안을 작성해.\n4. 불명확하거나 문서 간 값이 다른 항목은 '현업 확인 필요'로 분리해.",
     output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거로 구성된 표준 업무매뉴얼 초안. 각 항목에 근거 문서와 위치를 표시하고, 별도로 상충 목록과 현업 확인 필요 목록을 제공해.",
     constraints:"원문의 의미를 보존하고 자료에 없는 내용은 생성하지 마. 금액·비율·기한·승인권자는 원문 표현을 그대로 유지해. 자료 간 값이 다르면 임의로 하나를 선택하지 말고 모두 병기해. 근거가 없거나 최신성 확인이 필요한 경우 반드시 '현업 확인 필요'로 표시해."
@@ -549,7 +549,7 @@ function ManualWorkbench(){
 
   const conflictPrompt={
     role:"너는 금융투자업의 퇴직연금 업무와 내규 분석에 전문성을 갖춘 업무매뉴얼 표준화 전문가야.",
-    input:"분석 대상: 소득세법 및 개정 이력, 퇴직연금 업무지침, 영업점 매뉴얼, 고객 상담 FAQ, 표준 업무매뉴얼 양식.\n\n[관련 규정] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[업무지침] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[영업점 매뉴얼] 퇴직연금 수령 11년 차부터 퇴직소득세 40% 감면\n[고객 상담 FAQ] 퇴직연금 10년 초과 수령 시 퇴직소득세 최대 40% 감면",
+    input:"분석 대상: 소득세법 및 개정 이력, 퇴직연금 업무지침, 영업점 매뉴얼, 고객 상담 FAQ, 표준 업무매뉴얼 양식.\n\n[가상 규정 예시] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[업무지침] 퇴직연금 수령 21년 차부터 퇴직소득세 50% 감면\n[영업점 매뉴얼] 퇴직연금 수령 11년 차부터 퇴직소득세 40% 감면\n[고객 상담 FAQ] 퇴직연금 10년 초과 수령 시 퇴직소득세 최대 40% 감면",
     task:"1. 문서별 퇴직연금 수령 연차에 따른 세금 감면율과 적용 조건을 추출해.\n2. 동일 업무 항목을 기준으로 문서별 내용을 비교해.\n3. 개정 이력과 시행일을 기준으로 상충 내용과 미반영 항목을 식별해.\n4. 법령·내규의 위계와 시행일을 고려하되 근거가 충분한 항목만 현행 기준 후보로 제시해.\n5. 기존 업무매뉴얼과 고객 안내 문구의 수정 필요 항목을 정리해.",
     output:"1. 현행 세제 혜택을 반영한 표준 업무매뉴얼 초안\n2. 문서별 변경 전·후 내용, 변경 사유, 적용 근거 비교표\n3. 추가 검토가 필요한 항목과 확인 사유 목록",
     constraints:"원문의 의미를 보존하고 임의로 내용을 생성하지 마. 변경 항목별 근거 문서와 관련 조항을 명시해. 적용 기준이 불명확하면 '현업 확인 필요'로 표시해. 문서 간 값이 다를 경우 원문 값을 모두 병기해."
@@ -681,7 +681,7 @@ function QualityGate(){
     ["중요 정보 오류","0건","업무 활용성","금액·비율·기한·승인권 오류"],
     ["현업 승인율","90%","업무 활용성","담당 부서 승인 업무 / 대상 10개"]
   ];
-  return <><Title name="Quality Gate" desc="4대 품질기준·7개 정량지표와 담당 부서 합의로 표준 업무매뉴얼 통과 여부를 판정합니다."/>
+  return <><Title name="Quality Gate" desc="4대 품질기준·7개 정량지표와 담당 부서 합의로 표준 업무매뉴얼 통과 여부를 판정합니다."/><div className="demo-note"><b>FAKE / Demo Data</b> · 품질점수와 승인 상태는 실제 측정결과가 아닌 시연용 예시입니다.</div>
     <div className="gate-process">{["1차 제안사 자체 검토","2차 현업 검토","3차 품질 게이트","담당 부서 승인","품질 검증 결과서"].map((v,i)=><span key={v}>{v}{i<4&&<b>→</b>}</span>)}</div>
     <div className="grid quality-grid">{metrics.map(([a,b,c,d])=><div className="card quality-item" key={a}><span className="badge blue">{c}</span><h3>{a}</h3><div className="big">{b}</div><p>{d}</p></div>)}</div>
     <div className="card" style={{marginTop:16}}><div className="section-title">Gate 판정 원칙</div><div className="gate-rule-grid"><div><span className="badge green">통과</span><b>지표 기준 충족 + 담당 부서 합의</b></div><div><span className="badge amber">재작업</span><b>미통과 시 1차 검토부터 반복</b></div><div><span className="badge blue">인수</span><b>미래에셋증권 승인 → 품질 검증 결과서</b></div></div></div>
@@ -712,7 +712,7 @@ function DeliverablesMilestones(){
     ["표준화·확정","관리/표준화 확정","관리 방법론 정의서 · 표준화 방법론 정의서 · 표준 업무매뉴얼 10개 · 품질 결과서","대기","18%"],
     ["확산·구축설계","전사 적용·후속 구축 준비","전사 적용 방안 · 구축 요건서 · PoC 결과 · 구축 사업 근거 자료","대기","8%"]
   ];
-  return <><Title name="Project Control" desc="프로젝트 단계별 핵심 산출물, 진행 상태, 현업 검토와 승인 현황을 한 화면에서 관리합니다."/>
+  return <><Title name="Project Control" desc="프로젝트 단계별 핵심 산출물, 진행 상태, 현업 검토와 승인 현황을 한 화면에서 관리합니다."/><div className="demo-note"><b>FAKE / Demo Data</b> · 진척률과 상태는 기능 시연을 위한 가상 프로젝트 데이터입니다.</div>
     <div className="card"><table className="table"><thead><tr><th>진행 단계</th><th>목표</th><th>주요 산출물</th><th>상태</th><th>진척</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="진행"?"blue":"gray")}>{v}</span>:i===4?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
     <div className="card" style={{marginTop:16}}><div className="section-title">방법론 정의서 확정 상태</div><div className="common-grid">{[
       ["진단 체계","진단·초안 단계","재진단 가능한 기준·절차"],
