@@ -61,3 +61,13 @@ assert.ok([...CHART_COLORS,...GRADE_COLORS,...STATUS_COLORS].every(c=>{const [r,
 assert.equal(chartTextColor("#103B68"),"#FFFFFF");
 assert.equal(chartTextColor("#E5EFFA"),"#081D33");
 console.log("3 blue palette assertions passed");
+
+const {waffleSegments}=await import("../app/demo-chart-data.ts");
+const surveyCounts=["완료","진행","미응답"].map(label=>({label,value:PEOPLE.filter(p=>p.survey===label).length}));
+const waffle=waffleSegments(surveyCounts);
+assert.equal(waffle.reduce((n,d)=>n+d.cells,0),100);
+assert.deepEqual(waffle.map(d=>d.value),surveyCounts.map(d=>d.value));
+assert.ok(waffle.every(d=>Math.abs(d.cells-share(d.value,PEOPLE.length))<1));
+assert.deepEqual(waffleSegments([{label:"empty",value:0}]).map(d=>d.cells),[0]);
+assert.deepEqual(waffleSegments([{label:"a",value:1},{label:"b",value:1},{label:"c",value:1}]).map(d=>d.cells),[34,33,33]);
+console.log("5 waffle allocation assertions passed");

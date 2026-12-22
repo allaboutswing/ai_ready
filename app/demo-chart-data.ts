@@ -27,3 +27,16 @@ export function chartTextColor(hex:string){
  const whiteContrast=1.05/(lum+.05),darkContrast=(lum+.05)/(.05+.011);
  return whiteContrast>=darkContrast?"#FFFFFF":"#081D33";
 }
+
+
+// Allocate 100 visual cells with the largest-remainder method; keep exact counts in the legend.
+export function waffleSegments(items:ChartItem[]){
+ const total=items.reduce((sum,item)=>sum+Math.max(0,item.value),0);
+ const segments=items.map((item,i)=>{const quota=share(Math.max(0,item.value),total);return {...item,color:item.color??CHART_COLORS[i%CHART_COLORS.length],cells:Math.floor(quota),remainder:quota-Math.floor(quota)};});
+ if(total>0){
+  const remaining=100-segments.reduce((sum,item)=>sum+item.cells,0);
+  const ranked=[...segments].sort((a,b)=>b.remainder-a.remainder);
+  ranked.slice(0,remaining).forEach(item=>item.cells++);
+ }
+ return segments;
+}

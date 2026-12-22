@@ -1,5 +1,5 @@
 "use client";
-import {CHART_COLORS,chartTextColor,clampPercent,share,donutSegments,partitionTiles,type ChartItem} from "./demo-chart-data";
+import {CHART_COLORS,chartTextColor,clampPercent,share,donutSegments,partitionTiles,waffleSegments,type ChartItem} from "./demo-chart-data";
 
 const fmt=(v:number)=>v.toLocaleString("ko-KR",{maximumFractionDigits:1});
 export function Donut({items,unit="건",caption="전체",onSelect}:{items:ChartItem[];unit?:string;caption?:string;onSelect?:(label:string)=>void}){
@@ -14,6 +14,14 @@ export function Gauge({value,label,unit="%",target,detail,compact=false}:{value:
 export function Ring({value,label,detail}:{value:number;label:string;detail?:string}){
  const v=clampPercent(value);
  return <div className="viz-ring-item"><div className="viz-ring" role="img" aria-label={label+" "+fmt(v)+"%"} style={{background:"conic-gradient(#3776BE "+v+"%,#e6edf6 0)"}}><b>{fmt(v)}%</b></div><strong>{label}</strong>{detail&&<small>{detail}</small>}</div>;
+}
+export function Waffle({items,unit="명"}:{items:ChartItem[];unit?:string}){
+ const segments=waffleSegments(items),total=items.reduce((n,d)=>n+Math.max(0,d.value),0);
+ const cells=segments.flatMap(s=>Array.from({length:s.cells},()=>s.color));
+ return <div className="viz-waffle-layout"><div className="viz-waffle" role="img" aria-label={items.map(d=>d.label+" "+fmt(d.value)+unit).join(", ")}>{Array.from({length:100},(_,i)=><span key={i} style={{background:cells[i]??"#E8EFF8"}}/>)}</div><div className="viz-waffle-summary"><div className="viz-waffle-total"><span>설문 대상</span><strong>{fmt(total)}<small>{unit}</small></strong></div><div className="viz-legend">{segments.map(s=><div className="viz-legend-item" key={s.label}><i style={{background:s.color}}/><span>{s.label}</span><b>{fmt(s.value)}{unit}</b><small>{share(s.value,total).toFixed(1)}%</small></div>)}</div><p className="viz-sub">격자 1칸 ≈ 1% · 비율은 인원 수 기준</p></div></div>;
+}
+export function MetricColumns({items}:{items:{label:string;value:number;detail:string}[]}){
+ return <div className="viz-metric-chart"><div className="viz-metric-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div className="viz-metric-plot">{items.map((d,i)=><div className="viz-metric-column" key={d.label}><div className="viz-metric-track" role="img" aria-label={d.label+" "+fmt(clampPercent(d.value))+"% · "+d.detail}><span style={{height:clampPercent(d.value)+"%",background:[CHART_COLORS[1],CHART_COLORS[2],CHART_COLORS[3]][i%3]}}/></div><strong>{fmt(clampPercent(d.value))}%</strong><b>{d.label}</b><small>{d.detail}</small></div>)}</div></div>;
 }
 export type HeatRow={label:string;values:number[];details?:string[]};
 export function Heatmap({rows,columns,unit="%",onSelect}:{rows:HeatRow[];columns:string[];unit?:string;onSelect?:(label:string,col:string)=>void}){
@@ -39,3 +47,4 @@ export function StatusBoard({items,selected,onSelect}:{items:{label:string;value
 export function Timeline({items}:{items:{label:string;value:number;detail:string}[]}){
  return <div className="viz-timeline">{items.map((d,i)=><div className="viz-milestone" key={d.label}><div className={"viz-milestone-dot"+(d.value===100?" done":"")}>{i+1}</div><Ring label={d.label} value={d.value} detail={d.detail}/></div>)}</div>;
 }
+
