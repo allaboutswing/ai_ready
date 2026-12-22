@@ -436,14 +436,14 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 
 function MethodologyMap(){
   const stages=[
-    ["01","Data Assessment","AI가 쓸 수 있는가?","A~D 활용등급·중복·상충·책임 공백","M2"],
-    ["02","Knowledge Management","시스템이 지킬 수 있는가?","분류체계·메타데이터·관리 프로세스","M3"],
-    ["03","Manual Studio","업무가 늘어도 같은 방식인가?","표준 업무매뉴얼 10개·품질게이트","M3"],
-    ["04","Platform Design","후속 구축에 바로 활용 가능한가?","구축요건·목표 아키텍처·PoC 결과","M4"]
+    ["01","Data Assessment","AI가 쓸 수 있는가?","A~D 활용등급·중복·상충·책임 공백","진단·초안"],
+    ["02","Knowledge Management","시스템이 지킬 수 있는가?","분류체계·메타데이터·관리 프로세스","표준화·확정"],
+    ["03","Manual Studio","업무가 늘어도 같은 방식인가?","표준 업무매뉴얼 10개·품질게이트","표준화·확정"],
+    ["04","Platform Design","후속 구축에 바로 활용 가능한가?","구축요건·목표 아키텍처·PoC 결과","확산·구축설계"]
   ];
   return <><Title name="Methodology Map" desc="진단 → 관리 → 표준화 → 구축요건을 하나의 근거 연결선으로 관리합니다."/>
     <div className="method-banner"><b>AI-Ready Knowledge Standard</b><span>사람과 AI가 같은 기준으로 사용하는 지식 기반</span></div>
-    <div className="method-stage-grid">{stages.map(([n,t,q,out,m])=><div className="card method-stage" key={n}><div className="method-no">{n}</div><h3>{t}</h3><p className="method-question">{q}</p><div className="method-output"><label>핵심 결과</label><b>{out}</b></div><small>Milestone {m}</small></div>)}</div>
+    <div className="method-stage-grid">{stages.map(([n,t,q,out,m])=><div className="card method-stage" key={n}><div className="method-no">{n}</div><h3>{t}</h3><p className="method-question">{q}</p><div className="method-output"><label>핵심 결과</label><b>{out}</b></div><small>Project Phase · {m}</small></div>)}</div>
     <div className="card" style={{marginTop:16}}><div className="section-title">방법론 공통 요건</div><div className="common-grid">{[
       ["정합성","미래에셋증권 문제·목적과 원문 근거 일치"],
       ["범용성","업무·자료 형태와 무관하게 동일 절차 반복"],
@@ -495,7 +495,7 @@ function DiagnosisFramework(){
 function DiagnosisExecution(){
   const channels=[["WM게시판","게시형","전수","A/B"],["Mi-Square","게시형","표본","B"],["그룹웨어","게시형","전수","B/C"],["KMS","텍스트형","전수","A/B"],["Confluence","위키형","전수","A"],["Jira","이슈형","표본","B"],["파일서버","파일형","층화표본","B/C"],["플로우","게시형","층화표본","B/C"]];
   return <><Title name="Diagnosis Execution" desc="데이터·업무 투트랙으로 메타데이터 수집, 표본 파싱, 설문·인터뷰, 판정·원인분석을 수행합니다."/>
-    <div className="execution-flow">{["진단 계획 수립","메타데이터 수집","표본 Parsing","설문·인터뷰","판정·원인 분석","진단 결과서(M2)"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
+    <div className="execution-flow">{["진단 계획 수립","메타데이터 수집","표본 Parsing","설문·인터뷰","판정·원인 분석","진단 결과서"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
     <div className="grid two">
       <div className="card"><div className="section-title">Data Driven</div>{[
         ["① 데이터 원천","자료 유형·건수·권한·관리 상태","전체 자료 목록 / 자산화 범위"],
@@ -572,9 +572,9 @@ function QualityGate(){
     ["현업 승인율","90%","업무 활용성","담당 부서 승인 업무 / 대상 10개"]
   ];
   return <><Title name="Quality Gate" desc="4대 품질기준·7개 정량지표와 담당 부서 합의로 표준 업무매뉴얼 통과 여부를 판정합니다."/>
-    <div className="gate-process">{["1차 제안사 자체 검토","2차 현업 검토","3차 품질 게이트","담당 부서 승인","M3 결과서"].map((v,i)=><span key={v}>{v}{i<4&&<b>→</b>}</span>)}</div>
+    <div className="gate-process">{["1차 제안사 자체 검토","2차 현업 검토","3차 품질 게이트","담당 부서 승인","품질 검증 결과서"].map((v,i)=><span key={v}>{v}{i<4&&<b>→</b>}</span>)}</div>
     <div className="grid quality-grid">{metrics.map(([a,b,c,d])=><div className="card quality-item" key={a}><span className="badge blue">{c}</span><h3>{a}</h3><div className="big">{b}</div><p>{d}</p></div>)}</div>
-    <div className="card" style={{marginTop:16}}><div className="section-title">Gate 판정 원칙</div><div className="gate-rule-grid"><div><span className="badge green">통과</span><b>지표 기준 충족 + 담당 부서 합의</b></div><div><span className="badge amber">재작업</span><b>미통과 시 1차 검토부터 반복</b></div><div><span className="badge blue">인수</span><b>미래에셋증권 승인 → 품질 검증 결과서(M3)</b></div></div></div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">Gate 판정 원칙</div><div className="gate-rule-grid"><div><span className="badge green">통과</span><b>지표 기준 충족 + 담당 부서 합의</b></div><div><span className="badge amber">재작업</span><b>미통과 시 1차 검토부터 반복</b></div><div><span className="badge blue">인수</span><b>미래에셋증권 승인 → 품질 검증 결과서</b></div></div></div>
   </>;
 }
 
@@ -597,18 +597,18 @@ function ChangeManagement(){
 
 function DeliverablesMilestones(){
   const rows=[
-    ["M1","진단 설계·업무정의","진단 계획서 · 업무 정의서 · 표준 양식 초안 · 프롬프트 1차","진행","78%"],
-    ["M2","진단 결과 확정·초안 전달","진단 결과서 · 진단 방법론 정의서 · 업무별 초안 · 현업 검토","대기","42%"],
-    ["M3","관리/표준화 확정","관리 방법론 정의서 · 표준화 방법론 정의서 · 표준 업무매뉴얼 10개 · 품질 결과서","대기","18%"],
-    ["M4","전사 적용·후속 구축 준비","전사 적용 방안 · 구축 요건서 · PoC 결과 · 구축 사업 근거 자료","대기","8%"]
+    ["착수·설계","진단 설계·업무정의","진단 계획서 · 업무 정의서 · 표준 양식 초안 · 프롬프트 1차","진행","78%"],
+    ["진단·초안","진단 결과 확정·초안 전달","진단 결과서 · 진단 방법론 정의서 · 업무별 초안 · 현업 검토","대기","42%"],
+    ["표준화·확정","관리/표준화 확정","관리 방법론 정의서 · 표준화 방법론 정의서 · 표준 업무매뉴얼 10개 · 품질 결과서","대기","18%"],
+    ["확산·구축설계","전사 적용·후속 구축 준비","전사 적용 방안 · 구축 요건서 · PoC 결과 · 구축 사업 근거 자료","대기","8%"]
   ];
-  return <><Title name="Project Control" desc="M1~M4 핵심 산출물, 진행 상태, 현업 검토와 승인 현황을 한 화면에서 관리합니다."/>
-    <div className="card"><table className="table"><thead><tr><th>Milestone</th><th>목표</th><th>주요 산출물</th><th>상태</th><th>진척</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="진행"?"blue":"gray")}>{v}</span>:i===4?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
+  return <><Title name="Project Control" desc="프로젝트 단계별 핵심 산출물, 진행 상태, 현업 검토와 승인 현황을 한 화면에서 관리합니다."/>
+    <div className="card"><table className="table"><thead><tr><th>진행 단계</th><th>목표</th><th>주요 산출물</th><th>상태</th><th>진척</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="진행"?"blue":"gray")}>{v}</span>:i===4?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
     <div className="card" style={{marginTop:16}}><div className="section-title">방법론 정의서 확정 상태</div><div className="common-grid">{[
-      ["진단 방법론","M2 확정","재진단 가능한 기준·절차"],
-      ["관리 방법론","M3 확정","분류·메타·프로세스·조직"],
-      ["표준화 방법론","M3 확정","업무 정의·양식·프롬프트·Gate"],
-      ["구축 요건","M4 확정","목표 아키텍처·이관·PoC·근거자료"]
+      ["진단 체계","진단·초안 단계","재진단 가능한 기준·절차"],
+      ["관리 체계","표준화·확정 단계","분류·메타·프로세스·조직"],
+      ["표준화 체계","표준화·확정 단계","업무 정의·양식·AI 초안·품질 Gate"],
+      ["플랫폼 설계","확산·구축설계 단계","목표 아키텍처·이관·PoC·근거자료"]
     ].map(([a,b,d])=><div key={a}><b>{a}</b><span>{b} · {d}</span></div>)}</div></div>
   </>;
 }
