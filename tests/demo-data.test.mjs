@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,TASKS,MANUAL_STATUS,DEPARTMENTS,CHANNELS,SECURITY,POC,DOMAINS,ISA_SLOTS,ISA_BRANCHES,ISA_VALUES,ISA_QA,resolveDemoIsa} from "../app/demo-data.ts";
+import {DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,TASKS,MANUAL_STATUS,DEPARTMENTS,CHANNELS,SECURITY,POC,DOMAINS,ISA_SLOTS,ISA_BRANCHES,ISA_VALUES,ISA_QA,resolveDemoIsa,readDemoStorage} from "../app/demo-data.ts";
 assert.equal(DOCUMENTS.length,19968);
 assert.equal(new Set(DOCUMENTS.map(d=>d.id)).size,19968);
 assert.equal(new Set(DOCUMENTS.map(d=>d.department)).size,DEPARTMENTS.length);
@@ -35,3 +35,7 @@ assert.ok(ISA_BRANCHES.every(b=>docsById.has(b.source)));
 assert.ok(ISA_VALUES.every(v=>docsById.get(v.source)?.excerpt.includes(v.value)));
 assert.ok(ISA_QA.every(q=>resolveDemoIsa(q.age,q.income,q.tax).result===q.expected));
 console.log("11 expanded knowledge fixture assertions passed");
+
+assert.ok(!/\uAC00\uC0C1/.test(JSON.stringify([DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,ISA_VALUES,ISA_BRANCHES,POC])));
+assert.deepEqual(readDemoStorage(JSON.stringify({title:'[\uAC00\uC0C1] 업무지침',owner:'\uAC00\uC0C1 담당자 001',score:80})),{title:'업무지침',owner:'담당자 001',score:80});
+console.log('2 display-label assertions passed');
