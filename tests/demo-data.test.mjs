@@ -88,3 +88,10 @@ assert.deepEqual(restored.runs,[{result:"DOC-00001 수정"}]);
 assert.throws(()=>readDemoStorage(JSON.stringify({source:removedId})),/Retired demo source/);
 assert.deepEqual(readDemoStorage(JSON.stringify({source:"DOC-00001"})),{source:"DOC-00001"});
 console.log("13 retired channel assertions passed");
+
+const securityCounts=SECURITY.map(label=>({label,value:DOCUMENTS.filter(d=>d.security===label).length}));
+const securityStrip=donutSegments(securityCounts);
+assert.equal(securityCounts.reduce((sum,item)=>sum+item.value,0),DOCUMENTS.length);
+assert.ok(Math.abs(securityStrip.reduce((sum,item)=>sum+item.end-item.start,0)-100)<1e-8);
+assert.ok(securityStrip.every(item=>Math.abs(item.end-item.start-share(item.value,DOCUMENTS.length))<1e-8));
+console.log("3 security distribution assertions passed");

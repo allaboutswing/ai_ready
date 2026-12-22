@@ -157,3 +157,25 @@
 .brand-home .brand-mark{flex-shrink:0}
 .brand-home:hover{background:#1e5084;box-shadow:0 0 0 6px #1e5084}
 .brand-home:focus-visible{outline:3px solid #75b8f7;outline-offset:5px}
+
+/* Security-grade distribution: one proportional strip and equal-size count tiles. */
+.viz-proportion{display:grid;gap:12px;min-width:0;width:100%;margin:auto 0}
+.viz-proportion-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#526780;font-size:13px}
+.viz-proportion-total strong{font-size:25px;color:#103b68;line-height:1.2;font-variant-numeric:tabular-nums}
+.viz-proportion-total small{font-size:13px;margin-left:4px;font-weight:600}
+.viz-proportion-track{height:48px;display:flex;overflow:hidden;border:1px solid #dce6f2;border-radius:8px;background:#e9f1fa}
+.viz-proportion-track>span{display:grid;place-items:center;flex:0 0 auto;min-width:0;overflow:hidden;font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.viz-proportion-track>span+span{box-shadow:inset 1px 0 #ffffffa6}
+.viz-proportion-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.viz-proportion-item{background:#f7faff;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #e0e9f4;border-radius:8px;text-align:left;color:#26364d;min-width:0;font:inherit}
+.viz-proportion-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;line-height:1.25}
+.viz-proportion-label i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.viz-proportion-values{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.viz-proportion-values b{font-size:17px;color:#103b68}
+.viz-proportion-values small{font-size:13px;color:#526780}
+.viz-proportion-action{cursor:pointer;border-color:#a4c3e5;background:#edf5ff}
+.viz-proportion-action .viz-click-arrow{margin-left:auto}
+.viz-proportion-action:hover,.viz-proportion-action.selected{background:#dcecff;border-color:#3776be;box-shadow:inset 0 0 0 1px #3776be}
+.viz-proportion-action:focus-visible{outline:3px solid #75b8f7;outline-offset:2px}
+.viz-dashboard>.viz-half>.viz-proportion{flex:1;align-content:center}
+@media(max-width:420px){.viz-proportion-item{padding:8px}.viz-proportion-values b{font-size:15px}.viz-proportion-track>span{font-size:11px}}
