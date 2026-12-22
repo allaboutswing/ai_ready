@@ -3,21 +3,18 @@ import { useEffect, useState } from "react";
 
 const menu = [
   ["Dashboard","HOME"],
-  ["Methodology Map","METHODS"],
-  ["Diagnosis Framework","METHODS"],
-  ["Diagnosis Execution","METHODS"],
-  ["Management Framework","METHODS"],
-  ["Manual Standardization","METHODS"],
-  ["Quality Gate","METHODS"],
-  ["Change Management","METHODS"],
-  ["Participation Monitor","PROJECT"],
-  ["Deliverables & Milestones","PROJECT"],
-  ["Requirements Traceability","PROJECT"],
-  ["PoC Evaluation","FUTURE VALIDATION"],
-  ["Ontology Design","FUTURE VALIDATION"],
-  ["Knowledge Graph","FUTURE VALIDATION"],
-  ["Agent Center","ADMINISTRATION"],
-  ["Settings","ADMINISTRATION"]
+  ["Data Assessment","WORKSPACE"],
+  ["Knowledge Management","WORKSPACE"],
+  ["Manual Studio","WORKSPACE"],
+  ["Quality Gate","WORKSPACE"],
+  ["Field Collaboration","WORKSPACE"],
+  ["Project Control","PROJECT"],
+  ["Platform Design","PROJECT"],
+  ["PoC Lab","FUTURE"],
+  ["Ontology Design","FUTURE"],
+  ["Knowledge Graph","FUTURE"],
+  ["Agent Center","ADMIN"],
+  ["Settings","ADMIN"]
 ];
 
 const kpis = [
@@ -66,7 +63,7 @@ function Dashboard(){
     </div>
     <div className="grid kpis">{kpis.map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{c}</div></div>)}</div>
     <div className="card" style={{marginBottom:16}}>
-      <div className="section-title">Agent 기반 수행 지원 Flow</div><div className="section-sub">수집·진단 → 품질 분석 → 구조화 → 시각화 · 현업 참여와 검증은 전 과정에 연결</div>
+      <div className="section-title">AI-Ready Studio Workflow</div><div className="section-sub">5개 지원 기능은 진단·관리·표준화·후속 설계 전 과정을 지원하는 솔루션 기능입니다.</div>
       <div className="workflow">{[["수집·진단","AI-Ready 수준 파악"],["품질 분석","중복·최신성·구조"],["구조화","메타데이터·분류체계"],["현업 검증","의견·전문가 검토"],["시각화","결과·참여현황 관리"]].map((s,i)=><span key={s[0]} style={{display:"contents"}}><div className="step"><strong>{i+1}. {s[0]}</strong><span>{s[1]}</span></div>{i<4&&<div className="arrow">→</div>}</span>)}</div>
     </div>
     <div className="grid two">
@@ -85,7 +82,7 @@ function Dashboard(){
         ].map(([t,s,cl])=><div className="feedback-row" key={t}><span>{t}</span><span className={"badge "+cl}>{s}</span></div>)}
       </div>
     </div>
-    <div className="card fde-flow" style={{marginTop:16}}><div className="section-title">현업과 함께 검증하고 개선</div><div className="fde-steps">{["현업 의견 수집","AI-Ready Studio 분석","CJ 전문가 검토","미래에셋증권 현업 검증","분석 결과 보완","개선안 반영"].map((v,i)=><span key={v}>{v}{i<5&&<b>→</b>}</span>)}</div><div className="section-sub">AI 분석 + 전문가 검토 + 현업 검증</div></div>
+    <div className="card fde-flow" style={{marginTop:16}}><div className="section-title">현업과 함께 검증하고 개선</div><div className="fde-steps">{["현업 의견 수집","AI-Ready Studio 지원","방법론 검토","품질 검증","미래에셋증권 현업 확인","개선안 반영"].map((v,i)=><span key={v}>{v}{i<5&&<b>→</b>}</span>)}</div><div className="section-sub">AI 분석 + 전문가 검토 + 현업 검증</div></div>
   </>
 }
 
@@ -439,14 +436,14 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 
 function MethodologyMap(){
   const stages=[
-    ["01","진단 방법론","DR-01~03","AI가 쓸 수 있는가?","A~D 판정·책임 공백·중복 그룹","M2"],
-    ["02","관리 방법론","GR-01~06","시스템이 지킬 수 있는가?","분류·메타·등급·관리 프로세스","M3"],
-    ["03","업무매뉴얼 표준화","MR-01~10","업무가 늘어도 같은 방식인가?","표준 업무매뉴얼 10개·품질게이트","M3"],
-    ["04","구축 요건 도출","SR-01~07","해석 없이 구축되는가?","구축 요건서·목표 아키텍처·PoC","M4"]
+    ["01","Data Assessment","AI가 쓸 수 있는가?","A~D 활용등급·중복·상충·책임 공백","M2"],
+    ["02","Knowledge Management","시스템이 지킬 수 있는가?","분류체계·메타데이터·관리 프로세스","M3"],
+    ["03","Manual Studio","업무가 늘어도 같은 방식인가?","표준 업무매뉴얼 10개·품질게이트","M3"],
+    ["04","Platform Design","후속 구축에 바로 활용 가능한가?","구축요건·목표 아키텍처·PoC 결과","M4"]
   ];
   return <><Title name="Methodology Map" desc="진단 → 관리 → 표준화 → 구축요건을 하나의 근거 연결선으로 관리합니다."/>
     <div className="method-banner"><b>AI-Ready Knowledge Standard</b><span>사람과 AI가 같은 기준으로 사용하는 지식 기반</span></div>
-    <div className="method-stage-grid">{stages.map(([n,t,r,q,out,m])=><div className="card method-stage" key={n}><div className="method-no">{n}</div><span className="badge blue">{r}</span><h3>{t}</h3><p className="method-question">{q}</p><div className="method-output"><label>핵심 산출</label><b>{out}</b></div><small>Milestone {m}</small></div>)}</div>
+    <div className="method-stage-grid">{stages.map(([n,t,q,out,m])=><div className="card method-stage" key={n}><div className="method-no">{n}</div><h3>{t}</h3><p className="method-question">{q}</p><div className="method-output"><label>핵심 결과</label><b>{out}</b></div><small>Milestone {m}</small></div>)}</div>
     <div className="card" style={{marginTop:16}}><div className="section-title">방법론 공통 요건</div><div className="common-grid">{[
       ["정합성","미래에셋증권 문제·목적과 원문 근거 일치"],
       ["범용성","업무·자료 형태와 무관하게 동일 절차 반복"],
@@ -471,7 +468,7 @@ function DiagnosisFramework(){
     ["C","Context","업무 활용 맥락 미반영","어떤 업무에서 언제 사용하는 문서인가?"],
     ["G","Granularity","분류·메타 상세 수준 불균형","어느 수준까지 분류·관리할 것인가?"]
   ];
-  return <><Title name="Diagnosis Framework" desc="금융권 AI 구축 경험에서 도출한 4대 관점으로 8개 정보채널의 AI 활용 적합성을 진단합니다."/>
+  return <><Title name="Data Assessment" desc="8개 정보채널의 비정형 데이터를 업무·문서·관계·분류 관점에서 진단하고 AI 활용 가능성을 평가합니다."/>
     <div className="diag-perspectives">{perspectives.map(([k,en,issue,q])=><div className="card perspective-card" key={k}><div className="perspective-key">{k}</div><div><h3>{en}</h3><b>{issue}</b><p>{q}</p></div></div>)}</div>
     <div className="grid two" style={{marginTop:16}}>
       <div className="card"><div className="section-title">3대 진단 Key Point</div>{[
@@ -482,7 +479,7 @@ function DiagnosisFramework(){
       <div className="card"><div className="section-title">AI 활용 등급 A~D</div>{[
         ["A","바로 사용","즉시 표준화 가능","green"],
         ["B","정비 후 사용","관리기준 우선 적용","blue"],
-        ["C","변환 필요","자료 처리 기준(MR-06) 적용","amber"],
+        ["C","변환 필요","문서 변환·보완 기준 적용","amber"],
         ["D","대상 제외","이관 제외·보관","gray"]
       ].map(([g,t,d,cl])=><div className="grade-row" key={g}><span className={"grade "+cl}>{g}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div>
     </div>
@@ -512,12 +509,12 @@ function DiagnosisExecution(){
 }
 
 function ManagementFramework(){
-  return <><Title name="Management Framework" desc="진단 결과를 분류체계·표준 메타데이터·관리 프로세스·지식 오너 체계로 전환합니다."/>
+  return <><Title name="Knowledge Management" desc="진단 결과를 분류체계·표준 메타데이터·관리 프로세스·지식 오너 체계로 전환합니다."/>
     <div className="management-grid">{[
-      ["GR-02","분류 체계·관리 기준","버전·보존·폐기·열람 범위·작성 형식","분류별 관리 기준"],
-      ["GR-03","표준 메타데이터","업무·분류·대상·담당부서·작성/승인자·시행/개정일·버전·근거","직접 입력 최소화"],
-      ["GR-04","관리 프로세스","생성 → 확인 → 승인 → 게시 → 개정 → 폐기","변경 영향·AI 활용 통제"],
-      ["GR-05","조직 체계·역할","지식 오너·작성자·승인자·변경관리자","책임 공백 제거"]
+      ["분류체계","분류 체계·관리 기준","버전·보존·폐기·열람 범위·작성 형식","분류별 관리 기준"],
+      ["메타데이터","표준 메타데이터","업무·분류·대상·담당부서·작성/승인자·시행/개정일·버전·근거","직접 입력 최소화"],
+      ["관리 프로세스","관리 프로세스","생성 → 확인 → 승인 → 게시 → 개정 → 폐기","변경 영향·AI 활용 통제"],
+      ["조직·역할","조직 체계·역할","지식 오너·작성자·승인자·변경관리자","책임 공백 제거"]
     ].map(([id,t,d,o])=><div className="card" key={id}><span className="badge blue">{id}</span><h3>{t}</h3><p>{d}</p><small>{o}</small></div>)}</div>
     <div className="grid two" style={{marginTop:16}}>
       <div className="card"><div className="section-title">표준 메타데이터</div><div className="metadata-grid">{[
@@ -541,7 +538,7 @@ function ManualWorkbench(){
     ["상품공통","41","진행","-","-","-","초안작성"],
     ["고객안내","33","준비","-","-","-","자료정리"]
   ];
-  return <><Title name="Manual Standardization" desc="업무 정의 → 자료 정리 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 10개 업무를 표준화합니다."/>
+  return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 10개 업무를 표준화합니다."/>
     <div className="execution-flow six">{["DEFINE","COLLECT","DRAFT","REVIEW","QUALITY","FINALIZE"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
     <div className="grid two">
       <div className="card"><div className="section-title">표준 업무매뉴얼 양식</div>{[
@@ -582,7 +579,7 @@ function QualityGate(){
 }
 
 function ChangeManagement(){
-  return <><Title name="Change Management" desc="현업은 처음부터 작성하지 않고, 수행팀이 만든 초안의 확인·승인에 집중하도록 참여 부담을 최소화합니다."/>
+  return <><Title name="Field Collaboration" desc="설문·인터뷰·초안 검토·승인 과정을 한 곳에서 관리해 현업의 참여 부담을 최소화합니다."/>
     <div className="grid two">
       <div className="card"><div className="section-title">Before → After</div>{[
         ["자료","흩어진 자료를 직접 찾아 정리","보유 자료만 제공"],
@@ -605,7 +602,7 @@ function DeliverablesMilestones(){
     ["M3","관리/표준화 확정","관리 방법론 정의서 · 표준화 방법론 정의서 · 표준 업무매뉴얼 10개 · 품질 결과서","대기","18%"],
     ["M4","전사 적용·후속 구축 준비","전사 적용 방안 · 구축 요건서 · PoC 결과 · 구축 사업 근거 자료","대기","8%"]
   ];
-  return <><Title name="Deliverables & Milestones" desc="M1~M4 산출물과 방법론 확정 상태를 프로젝트 수행 관점에서 추적합니다."/>
+  return <><Title name="Project Control" desc="M1~M4 핵심 산출물, 진행 상태, 현업 검토와 승인 현황을 한 화면에서 관리합니다."/>
     <div className="card"><table className="table"><thead><tr><th>Milestone</th><th>목표</th><th>주요 산출물</th><th>상태</th><th>진척</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="진행"?"blue":"gray")}>{v}</span>:i===4?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
     <div className="card" style={{marginTop:16}}><div className="section-title">방법론 정의서 확정 상태</div><div className="common-grid">{[
       ["진단 방법론","M2 확정","재진단 가능한 기준·절차"],
@@ -674,22 +671,30 @@ function KnowledgeGovernance(){
 }
 
 function PlatformRequirements(){
-  const reqs=[["FR-001","통합 문서 수집","SR-01","Confluence/Jira/파일/게시판 연계","Must","DEFINED"],["FR-002","원문 근거 추적","SR-01","문서·페이지·문장 단위 Grounding","Must","DEFINED"],["FR-003","메타데이터 관리","GR-03 · SR-01","작성자·승인자·시행일·Owner","Must","DEFINED"],["FR-004","Ontology·Graph 확장","SR-03","후속 사업 확장 가능한 구조","Should","MVP"],["FR-005","LLM 연계","SR-01","OpenAI/사내 LLM 교체 가능","Must","DEFINED"],["FR-006","MCP 연계","SR-01 · SR-05","외부 업무도구 연계 검증","Should","OPEN"],["NFR-001","권한 및 감사","SR-02 · SCR-04","RBAC·접근·변경 이력","Must","OPEN"]];
-  return <><Title name="Platform Requirements" desc="RFP 요구사항 → 진단 결과 → 상세 구축요건 → PoC 검증 결과를 추적합니다."/>
-    <div className="grid kpis">{[["상세 요구사항","37","FR/NFR 체계"],["RFP 추적","100%","연결 ID 관리"],["Must","22","59%"],["Open Issue","8","Workshop 필요"],["PoC 검증","7","핵심 요건"]].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
-    <div className="card"><div className="section-title">RFP Traceability Matrix</div><div className="section-sub">RFP ID는 원 의미를 유지하고, 상세 기능은 FR/NFR ID로 별도 관리</div><table className="table"><thead><tr><th>상세 ID</th><th>기능 요건</th><th>RFP 연결</th><th>상세</th><th>우선순위</th><th>상태</th></tr></thead><tbody>{reqs.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===4?<span className={"badge "+(v==="Must"?"red":"blue")}>{v}</span>:i===5?<span className={"badge "+(v==="DEFINED"||v==="MVP"?"green":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+  const reqs=[
+    ["통합 문서 수집","Confluence·Jira·파일·게시판 연계","Must","정의 완료"],
+    ["원문 근거 추적","문서·페이지·문장 단위 Grounding","Must","정의 완료"],
+    ["메타데이터 관리","작성자·승인자·시행일·지식 Owner","Must","정의 완료"],
+    ["Ontology·Graph 확장","후속 사업에서 확장 가능한 구조","Should","기술 검증"],
+    ["LLM 연계","승인된 AI 환경 및 모델 교체 가능 구조","Must","정의 완료"],
+    ["MCP 연계","Agent·업무도구 연계 가능성 검증","Should","검토 중"],
+    ["권한 및 감사","RBAC·접근·변경 이력 관리","Must","검토 중"]
+  ];
+  return <><Title name="Platform Design" desc="진단·관리·표준화 결과를 후속 플랫폼 구축에 활용 가능한 기능·비기능 요건으로 구조화합니다."/>
+    <div className="grid kpis">{[["정의된 기능","37","기능·비기능 포함"],["핵심 요건","22","우선 구현 대상"],["정의 완료","29","78%"],["검토 이슈","8","현업 협의 필요"],["PoC 검증","7","핵심 시나리오"]].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
+    <div className="card"><div className="section-title">Platform Capability Map</div><div className="section-sub">방법론 결과가 실제 시스템 기능으로 어떻게 연결되는지 보여줍니다.</div><table className="table"><thead><tr><th>기능</th><th>설계 방향</th><th>우선순위</th><th>상태</th></tr></thead><tbody>{reqs.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===2?<span className={"badge "+(v==="Must"?"red":"blue")}>{v}</span>:i===3?<span className={"badge "+(v==="정의 완료"||v==="기술 검증"?"green":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
 
 function PoCEvaluation(){
   const vendors=[["Databricks","22","18","23","18","8","89"],["Snowflake","23","17","22","17","9","88"],["OpenSearch + Neptune","20","18","21","16","9","84"],["Custom OSS Stack","19","16","20","15","10","80"]];
-  return <><Title name="PoC Evaluation" desc="정성제안서의 솔루션 PoC 평가기준으로 후보를 동일 조건에서 비교합니다."/>
-    <div className="demo-note">평가 예시 / 시뮬레이션 · 아래 점수는 실제 PoC 결과가 아닌 Mockup 데이터입니다.</div>
+  return <><Title name="PoC Lab" desc="후보 기술을 동일한 업무 시나리오로 검증해 후속 플랫폼 설계의 근거를 확보합니다."/>
+    <div className="demo-note">Demo Data · 제품 순위 선정이 아니라 저장·파싱·검색·연계·운영 요건을 검증하기 위한 예시 화면입니다.</div>
     <div className="grid two">
       <div className="card"><div className="section-title">PoC 평가 기준 · 100점</div>{[["저장 구조·메타데이터·권한","25%","데이터 구조와 권한 모델 적합성"],["문서 파싱·청킹","20%","다양한 비정형 문서 처리"],["검색","25%","정확도·근거·응답성"],["MCP 연계","20%","Agent/업무도구 연계"],["운영 부담·비용","10%","운영 난이도·TCO"]].map(([a,w,d])=><div className="score-row" key={a}><div><b>{a}</b><span>{d}</span></div><strong>{w}</strong></div>)}</div>
       <div className="card"><div className="section-title">PoC 진행 Gate</div>{[["환경 구성","완료","PASS"],["샘플 문서 적재","완료","PASS"],["동일 Query Set","30개","PASS"],["권한 시나리오","5종","PASS"],["MCP Tool Test","3종","진행중"]].map(([n,r,s])=><div className="gate-row" key={n}><div><b>{n}</b><span>공통 조건</span></div><strong>{r}</strong><span className={"badge "+(s==="PASS"?"green":"amber")}>{s}</span></div>)}</div>
     </div>
-    <div className="card" style={{marginTop:16}}><div className="section-title">후보 솔루션 비교 · 평가 예시</div><table className="table"><thead><tr><th>후보</th><th>저장/권한 25</th><th>파싱 20</th><th>검색 25</th><th>MCP 20</th><th>운영/TCO 10</th><th>총점</th></tr></thead><tbody>{vendors.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i>0?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">기술 검증 결과 · 평가 예시</div><table className="table"><thead><tr><th>후보</th><th>저장/권한 25</th><th>파싱 20</th><th>검색 25</th><th>MCP 20</th><th>운영/TCO 10</th><th>총점</th></tr></thead><tbody>{vendors.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i>0?<b>{v}</b>:v}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
 
@@ -698,56 +703,24 @@ function Settings(){
     <div className="settings-grid">
       {[
         ["Workspace","Mirae Asset AI-Ready","사업명 / 기본 업무영역 / 담당 조직"],
-        ["AI Model","OpenAI API","Ontology Builder 모델 및 API Key 정책"],
-        ["Quality Gate","Zero Critical Error","Critical Value 100% 일치 / Conflict Review"],
+        ["AI Model","AI Model","승인 AI 환경","모델·API 사용 정책"],
+        ["Quality Gate","중요 정보 오류 0건","품질 기준 충족 + 현업 합의"],
         ["History Storage","Supabase","Ontology 분석 이력 영구 저장"],
         ["Retention","365일","분석 이력 및 감사로그 보존기간"],
         ["Security","Server-side Secret","API Key 비저장 / 서버 전용 DB 접근"]
       ].map(([t,v,d])=><div className="card setting-card" key={t}><div><span>{t}</span><h3>{v}</h3><p>{d}</p></div><button className="btn">설정</button></div>)}
     </div>
-    <div className="card" style={{marginTop:16}}><div className="section-title">Agent 실행 정책</div>{[["Ontology Builder","사용","OpenAI 호출 시 사용자 API Key 필요"],["Quality Validator","사용","Critical Error 발생 시 자동 FAIL"],["Human Review","사용","Conflict/Confidence < 85% Review"],["Data Diagnosis","사용","신규 문서 등록 시 자동 진단"],["Graph RAG","준비중","Knowledge Graph 승인 데이터만 사용"]].map(([n,s,d])=><div className="settings-row" key={n}><div><b>{n}</b><span>{d}</span></div><span className={"badge "+(s==="사용"?"green":"blue")}>{s}</span></div>)}</div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">Agent 실행 정책</div>{[["Ontology Builder","사용","OpenAI 호출 시 사용자 API Key 필요"],["Quality Validator","사용","중요 정보 오류 발생 시 재검토"],["Human Review","사용","Conflict/Confidence < 85% Review"],["Diagnosis Assistant","사용","신규 문서 등록 시 진단 지원"],["Graph RAG","준비중","Knowledge Graph 승인 데이터만 사용"]].map(([n,s,d])=><div className="settings-row" key={n}><div><b>{n}</b><span>{d}</span></div><span className={"badge "+(s==="사용"?"green":"blue")}>{s}</span></div>)}</div>
   </>;
 }
 
-function Agents(){const as=[["Knowledge Standardizer","ACTIVE","문서 → 구조화 지식"],["Quality Validator","ACTIVE","근거·기준값 검증"],["Ontology Builder","MVP","Entity·Relation 후보 생성"],["Ontology Validator","MVP","SHACL-like 규칙 검증"],["Human Review","ACTIVE","현업 검토·승인"]];return <><Title name="Agent Center" desc="Agent별 활성화 상태와 개발 로드맵을 관리합니다."/><div className="grid quality-grid">{as.map(([n,s,d])=><div className="card" key={n}><div style={{display:"flex",justifyContent:"space-between"}}><b>{n}</b><span className={"badge "+(s==="ACTIVE"?"green":"blue")}>{s}</span></div><p className="sub">{d}</p></div>)}</div></>}
+function Agents(){
+  const projectAgents=[["Diagnosis Assistant","ACTIVE","문서 현황·중복·상충·AI 활용 가능성 분석"],["Manual Draft Assistant","ACTIVE","표준 양식 기반 업무매뉴얼 초안 생성"],["Quality Validator","ACTIVE","원문·근거·재현성·중요정보 오류 검증"],["Review Assistant","ACTIVE","현업 확인 필요 항목과 의견 정리"]];
+  const futureAgents=[["Ontology Builder","MVP","Ontology 설계 후보 생성"],["Graph RAG","MVP","승인 지식 기반 Graph 검색 검증"]];
+  return <><Title name="Agent Center" desc="프로젝트 수행을 지원하는 Agent와 향후 확장 검증 Agent를 구분하여 관리합니다."/>
+    <div className="section-title">Project Support Agents</div><div className="grid quality-grid">{projectAgents.map(([n,s,d])=><div className="card" key={n}><div style={{display:"flex",justifyContent:"space-between"}}><b>{n}</b><span className="badge green">{s}</span></div><p className="sub">{d}</p></div>)}</div>
+    <div className="section-title" style={{marginTop:18}}>Future Validation</div><div className="grid two">{futureAgents.map(([n,s,d])=><div className="card" key={n}><div style={{display:"flex",justifyContent:"space-between"}}><b>{n}</b><span className="badge blue">{s}</span></div><p className="sub">{d}</p><small>후속 구축 확장성 검증 영역</small></div>)}</div>
+  </>;
+}
 
-function Placeholder({page}:{page:string}){return <><Title name={page} desc="CJ AI-Ready Studio 확장 모듈"/><div className="card placeholder"><div><span className="badge blue">ROADMAP</span><h2>{page}</h2><p>초기 UI Shell에 포함된 화면입니다. 핵심 Agent와 데이터 연결을 단계적으로 활성화합니다.</p></div></div></>}
-
-export default function Home(){
-  const [page,setPage]=useState("Dashboard");
-  const [ontologyData,setOntologyData]=useState<OntologyResult|null>(SAMPLE_ONTOLOGY);
-  const [workflowText,setWorkflowText]=useState("");
-
-  useEffect(()=>{
-    try{
-      const saved=localStorage.getItem("ai-ready:ontology:result");
-      if(saved) setOntologyData(JSON.parse(saved));
-    }catch{}
-  },[]);
-  let content:React.ReactNode=<Dashboard/>;
-  if(page==="Methodology Map") content=<MethodologyMap/>;
-  else if(page==="Diagnosis Framework") content=<DiagnosisFramework/>;
-  else if(page==="Diagnosis Execution") content=<DiagnosisExecution/>;
-  else if(page==="Management Framework") content=<ManagementFramework/>;
-  else if(page==="Manual Standardization") content=<ManualWorkbench/>;
-  else if(page==="Quality Gate") content=<QualityGate/>;
-  else if(page==="Change Management") content=<ChangeManagement/>;
-  else if(page==="Deliverables & Milestones") content=<DeliverablesMilestones/>;
-  else if(page==="Requirements Traceability") content=<PlatformRequirements/>;
-  else if(page==="Knowledge Intake") content=<Intake/>;
-  else if(page==="Data Diagnosis") content=<DataDiagnosis/>;
-  else if(page==="Business Definition") content=<BusinessDefinition/>;
-  else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Review Center");}}/>;
-  else if(page==="Quality Center") content=<Quality onNext={()=>setPage("Platform Requirements")}/>;
-  else if(page==="Review Center") content=<Review/>;
-  else if(page==="Participation Monitor") content=<ParticipationMonitor/>;
-  else if(page==="Knowledge Governance") content=<KnowledgeGovernance/>;
-  else if(page==="Ontology Design") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
-  else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
-  else if(page==="Platform Requirements") content=<PlatformRequirements/>;
-  else if(page==="PoC Evaluation") content=<PoCEvaluation/>;
-  else if(page==="Agent Center") content=<Agents/>;
-  else if(page==="Settings") content=<Settings/>;
-  else if(page!=="Dashboard") content=<Placeholder page={page}/>;
-  return <Shell page={page} setPage={setPage}>{content}</Shell>
 }
