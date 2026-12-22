@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,TASKS,MANUAL_STATUS,DEPARTMENTS,CHANNELS,SECURITY} from "../app/demo-data.ts";
+import {DOCUMENTS,MANUALS,PEOPLE,INTERVIEWS,TASKS,MANUAL_STATUS,DEPARTMENTS,CHANNELS,SECURITY,POC} from "../app/demo-data.ts";
 assert.equal(DOCUMENTS.length,12480);
 assert.equal(new Set(DOCUMENTS.map(d=>d.id)).size,12480);
 assert.equal(new Set(DOCUMENTS.map(d=>d.department)).size,DEPARTMENTS.length);
@@ -15,3 +15,8 @@ assert.deepEqual(MANUAL_STATUS.map(s=>MANUALS.filter(m=>m.status===s).length),[1
 assert.equal(PEOPLE.filter(p=>p.survey==="완료").length,272);
 assert.equal(INTERVIEWS.filter(p=>p.status==="완료").length,48);
 console.log("12 synthetic fixture assertions passed");
+
+assert.deepEqual(POC.map(p=>p.name),["모비젠","퀀텀에이아이","AWS Neptune"]);
+assert.equal(new Set(POC.map(p=>p.id)).size,3);
+assert.ok(POC.every(p=>p.scores.reduce((a,b)=>a+b,0)===80&&p.status==="대기"));
+console.log("3 PoC candidate assertions passed");

@@ -55,9 +55,12 @@ export const REQUIREMENTS=[
 export const PROJECTS=[
   ["진단 계획서","착수·설계",100],["업무 정의서","착수·설계",75],["문서 인벤토리","진단·초안",90],["진단 방법론 정의서","진단·초안",65],["진단 결과서","진단·초안",50],["관리 방법론 정의서","표준화·확정",40],["표준화 방법론 정의서","표준화·확정",35],["표준 업무매뉴얼 10개","표준화·확정",20],["품질 검증 결과서","표준화·확정",20],["전사 적용 방안","확산·구축설계",10],["구축 요건서","확산·구축설계",10],["PoC 결과서","확산·구축설계",5]
 ].map(([title,phase,progress],i)=>({id:id("OUT",i),title:String(title),phase:String(phase),progress:Number(progress),owner:"가상 PM",note:"시연용 산출물"}));
+// Candidate-specific IDs prevent old saved scores from being applied to a different vendor.
 export const POC=[
-  ["Databricks",22,18,23,18,8],["Snowflake",23,17,22,17,9],["OpenSearch + Neptune",20,18,21,16,9],["Custom OSS Stack",19,16,20,15,10],["가상 후보 E",19,17,19,14,8]
-].map(([name,...scores],i)=>({id:id("POC",i),name:String(name),scores:scores.map(Number),status:i===4?"진행":"완료",note:"가상 비교 점수 · 실제 성능 측정 결과가 아님"}));
+  {id:"POC-MOBIGEN",name:"모비젠"},
+  {id:"POC-QUANTUM-AI",name:"퀀텀에이아이"},
+  {id:"POC-AWS-NEPTUNE",name:"AWS Neptune"}
+].map(candidate=>({...candidate,scores:[20,16,20,16,8],status:"대기",note:"시연 초기값 · 실제 성능 측정 결과가 아님"}));
 export const AGENTS=[
   ["Diagnosis Assistant","문서 등급·정비 대상 분석"],["Manual Draft Assistant","표준 매뉴얼 초안 작성"],["Quality Validator","근거 및 상태 점검"],["Review Assistant","현업 의견 정리"],["Ontology Builder","업무 관계 후보 생성"],["Graph RAG","가상 원문 검색"]
 ].map(([name,description],i)=>({id:id("AGENT",i),name,description}));

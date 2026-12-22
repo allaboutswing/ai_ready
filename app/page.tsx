@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile } from "./demo-data";
-import { makeDemoDraft, fakeSource } from "./demo-analysis";
+import { makeDemoDraft, demoSource } from "./demo-analysis";
 
 const menu = [
   ["Dashboard","HOME"],
@@ -36,17 +36,17 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
       <header className="topbar">
         <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="가상 문서 통합 검색" placeholder="가상 문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn" type="submit">검색</button></form>
         <div className="top-actions">
-          <span className="badge blue">FAKE DATA</span><span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn" onClick={()=>setPage("Settings")}>설정</button><button className="avatar demo-avatar" title="가상 실행 이력" aria-label="가상 실행 이력" onClick={()=>setPage("Agent Center")}>{store.runs.length}</button>
+          <span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn" onClick={()=>setPage("Settings")}>설정</button><button className="avatar demo-avatar" title="가상 실행 이력" aria-label="가상 실행 이력" onClick={()=>setPage("Agent Center")}>{store.runs.length}</button>
         </div>
       </header>
       <div className="content">{children}</div>
-      <div className="global-demo-note"><b>FAKE / Demo Data</b> · 본 화면의 문서명, 부서명, 수치, 진단결과, 품질점수, PoC 결과는 모두 시연용 가상 데이터입니다. 실제 미래에셋증권 고객 원문·운영 데이터가 아닌 가상 값입니다. 데모 변경사항은 브라우저에만 저장됩니다.</div>
+      <div className="global-demo-note"><b>시연용 데이터</b> · 실제 고객 정보 및 측정 결과가 아닙니다. 변경사항은 브라우저에 저장됩니다.</div>
     </main>
   </div>
 }
 
 function Title({name,desc}:{name:string,desc:string}) {
-  return <div className="page-title"><div><div className="eyebrow">Mirae Asset Securities</div><h1>{name}</h1><div className="sub">{desc}</div></div><span className="badge blue">FAKE DATA</span></div>
+  return <div className="page-title"><div><div className="eyebrow">Mirae Asset Securities</div><h1>{name}</h1><div className="sub">{desc}</div></div></div>
 }
 
 type OntologyHistoryItem = {
@@ -92,7 +92,7 @@ const SAMPLE_ONTOLOGY:OntologyResult = {
 };
 
 function demoOntology(taskId:string):OntologyResult {
-  const {task,docs}=fakeSource(taskId);
+  const {task,docs}=demoSource(taskId);
   if(task.id===TASKS[0].id){
     return {...SAMPLE_ONTOLOGY,
       entities:[...SAMPLE_ONTOLOGY.entities.map(e=>e.type==="Document"?{...e,id:docs[0].id,name:docs[0].title,evidence:docs[0].excerpt}:e),{id:docs[1].id,type:"Document",name:docs[1].title,description:"가상 상충 기준 원문",evidence:docs[1].excerpt,confidence:1}],
@@ -115,28 +115,28 @@ function demoOntology(taskId:string):OntologyResult {
 const ONTO_KEY=DEMO_STORAGE+":ontology";
 const initialResult=demoOntology(TASKS[0].id);
 function initialHistory():OntologyHistoryItem[]{
-  return [TASKS[0],TASKS[8],TASKS[40]].map((task,i)=>({id:"fake-ontology-"+task.id,createdAt:"2026-12-22T01:0"+i+":00Z",text:fakeSource(task.id).docs[0].excerpt,model:"FAKE · Rule demo",title:task.task,favorite:i===0,result:demoOntology(task.id)}));
+  return [TASKS[0],TASKS[8],TASKS[40]].map((task,i)=>({id:"demo-ontology-"+task.id,createdAt:"2026-12-22T01:0"+i+":00Z",text:demoSource(task.id).docs[0].excerpt,model:"규칙 기반 시연",title:task.task,favorite:i===0,result:demoOntology(task.id)}));
 }
 function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const {log}=useDemo();
-  const [text,setText]=useState(fakeSource(TASKS[0].id).docs[0].excerpt);
+  const [text,setText]=useState(demoSource(TASKS[0].id).docs[0].excerpt);
   const [taskId,setTaskId]=useState(TASKS[0].id);
   const [result,setResult]=useState<OntologyResult|null>(initialResult);
   const [history,setHistory]=useState<OntologyHistoryItem[]>(initialHistory);
   const [restored,setRestored]=useState(false);
   const [error,setError]=useState("");
   const [historyQuery,setHistoryQuery]=useState("");
-  const [sourceName,setSourceName]=useState(fakeSource(TASKS[0].id).docs[0].id);
+  const [sourceName,setSourceName]=useState(demoSource(TASKS[0].id).docs[0].id);
   useEffect(()=>{
-    try{const raw=localStorage.getItem(ONTO_KEY); if(raw){const data=JSON.parse(raw);if(Array.isArray(data.history))setHistory(data.history);if(data.result)setResult(data.result);if(data.text)setText(data.text);if(data.taskId)setTaskId(data.taskId);if(data.sourceName)setSourceName(data.sourceName);}}catch{}
+    try{const raw=localStorage.getItem(ONTO_KEY); if(raw){const data=JSON.parse(raw);if(Array.isArray(data.history))setHistory(data.history.map((item:OntologyHistoryItem)=>({...item,model:"규칙 기반 시연"})));if(data.result)setResult(data.result);if(data.text)setText(data.text);if(data.taskId)setTaskId(data.taskId);if(data.sourceName)setSourceName(data.sourceName);}}catch{}
     setRestored(true);
   },[]);
   useEffect(()=>{if(restored){try{localStorage.setItem(ONTO_KEY,JSON.stringify({text,result,history,taskId,sourceName}));}catch{setError("브라우저 저장 공간을 확인해 주세요.");}}},[text,result,history,taskId,sourceName,restored]);
-  function chooseTask(id:string){const data=fakeSource(id);setTaskId(id);setText(data.docs[0].excerpt);setSourceName(data.docs[0].id);setError("");}
+  function chooseTask(id:string){const data=demoSource(id);setTaskId(id);setText(data.docs[0].excerpt);setSourceName(data.docs[0].id);setError("");}
   function updateHistory(item:OntologyHistoryItem,patch:{title?:string;favorite?:boolean}){setHistory(prev=>prev.map(h=>h.id===item.id?{...h,...patch}:h));}
   function analyze(){
     const next=demoOntology(taskId);
-    const item:OntologyHistoryItem={id:"fake-"+Date.now(),createdAt:new Date().toISOString(),text,model:"FAKE · Rule demo",result:next,title:next.workSummary.task};
+    const item:OntologyHistoryItem={id:"demo-"+Date.now(),createdAt:new Date().toISOString(),text,model:"규칙 기반 시연",result:next,title:next.workSummary.task};
     setResult(next);setHistory(prev=>[item,...prev].slice(0,20));setError("");log("Ontology Builder",next.workSummary.task+" · Entity "+next.entities.length+", Relation "+next.relations.length+" 가상 관계 후보");
   }
   return <><Title name="Ontology Design" desc="메타데이터·분류체계 기반의 Ontology 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
@@ -168,7 +168,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
       <div className="grid two">
       <div className="card"><div className="section-title">Source Knowledge</div><div className="section-sub">가상 업무 원문에서 사전 구성된 관계 후보를 생성합니다. 실제 LLM 호출 또는 SHACL 엔진 실행이 아닙니다.</div>
         <div className="demo-toolbar"><select className="demo-select" aria-label="가상 업무 원문" value={taskId} onChange={e=>chooseTask(e.target.value)}>{TASKS.map(t=><option key={t.id} value={t.id}>{t.task}</option>)}</select></div>
-        <div className="security-note">FAKE DATA · 원문과 이력은 이 브라우저에 저장됩니다. OpenAI 및 Supabase에 연결하지 않습니다.</div>
+        <div className="security-note">원문과 이력은 이 브라우저에 저장됩니다. OpenAI 및 Supabase에 연결하지 않습니다.</div>
         <div className="upload-row"><span>근거 문서: {sourceName}</span></div>
         <textarea className="ontology-input" aria-label="가상 원문" readOnly value={text}/>
         {error&&<div className="api-error">{error}</div>}
@@ -197,7 +197,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
           {result.attributes.map((a,i)=><div className="relation-card" key={"a"+i}><div><b>{a.subject}</b> <span>→ {a.predicate}</span></div><p>{a.value} → <b>{a.normalizedValue}</b> {a.unit}</p><small>근거: {a.evidence} · 가상 신뢰도 {Math.round(a.confidence*100)}%</small></div>)}
         </div>
       </div>
-      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>Knowledge Graph 보기</button><button className="btn" onClick={()=>downloadFile("FAKE_ontology.ttl",result.turtle)}>Turtle 내보내기</button><button className="btn" onClick={()=>downloadFile("FAKE_ontology.json",JSON.stringify(result,null,2),"application/json")}>JSON 내보내기</button></div></div>
+      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>Knowledge Graph 보기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.ttl",result.turtle)}>Turtle 내보내기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.json",JSON.stringify(result,null,2),"application/json")}>JSON 내보내기</button></div></div>
     </>}
       </div>
     </div>
@@ -280,7 +280,7 @@ function ManualWorkbench(){
   const {manuals,patch,log}=useDemo();
   const defaultPrompt={
     role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용해 현업 검토용 초안을 작성해.",
-    input:fakeSource(TASKS[0].id).input,
+    input:demoSource(TASKS[0].id).input,
     task:"1. 업무 목적·처리절차·담당·기한·조건·예외·승인 기준을 추출해.\n2. 문서별 동일 항목을 비교해 상충을 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 작성해.\n4. 상충·누락은 '현업 확인 필요'로 분리해.",
     output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거가 포함된 표준 업무매뉴얼 초안과 상충 목록.",
     constraints:"원문의 의미를 보존하고 자료에 없는 내용은 생성하지 마. 금액·비율·기한·승인권자는 원문을 유지해. 문서 간 값은 모두 병기하고 불확실한 사항은 현업 확인 필요로 표시해."
@@ -299,7 +299,7 @@ function ManualWorkbench(){
   useEffect(()=>{if(restored){try{localStorage.setItem(manualKey,JSON.stringify({prompt,result:promptResult,version,taskId,manualId}));}catch{setPromptError("브라우저 저장 공간을 확인해 주세요.");}}},[prompt,promptResult,version,taskId,manualId,restored]);
   const updatePrompt=(key:keyof typeof defaultPrompt,value:string)=>{setPrompt(p=>({...p,[key]:value}));setNotice("입력 변경됨 · 다시 실행하면 초안에 반영됩니다.");};
   function chooseTask(tid:string,mid?:string){
-    const source=fakeSource(tid);setTaskId(tid);setManualId(mid||manuals.find(m=>m.taskId===tid)?.id||manuals[0].id);setPrompt({...defaultPrompt,input:source.input});setPromptResult(makeDemoDraft(source.input,source.task.task));setNotice("가상 업무 원문과 표준 프롬프트를 불러왔습니다.");setPromptError("");
+    const source=demoSource(tid);setTaskId(tid);setManualId(mid||manuals.find(m=>m.taskId===tid)?.id||manuals[0].id);setPrompt({...defaultPrompt,input:source.input});setPromptResult(makeDemoDraft(source.input,source.task.task));setNotice("가상 업무 원문과 표준 프롬프트를 불러왔습니다.");setPromptError("");
   }
   function runPrompt(){
     setNotice("");setPromptError("");
@@ -355,7 +355,7 @@ function ManualWorkbench(){
     </div>
 
     {promptResult&&<div className="card prompt-result">
-      <div className="prompt-head"><div><div className="section-title">Manual Draft Result · FAKE</div><div className="section-sub">가상 규칙으로 추출한 검토 전 초안입니다. 실제 AI 결과가 아닙니다.</div></div><span className="badge amber">현업 검토 필요</span></div>
+      <div className="prompt-head"><div><div className="section-title">Manual Draft Result</div><div className="section-sub">가상 규칙으로 추출한 검토 전 초안입니다. 실제 AI 결과가 아닙니다.</div></div><span className="badge amber">현업 검토 필요</span></div>
       <div className="grid two">
         <div>
           <h3>{promptResult.manual?.title||"표준 업무매뉴얼 초안"}</h3>
@@ -376,7 +376,7 @@ function ManualWorkbench(){
         </div>
       </div>
       <div className="section-title" style={{marginTop:16}}>근거 연결</div>
-      <table className="table"><thead><tr><th>항목</th><th>출처</th><th>원문 근거</th></tr></thead><tbody>{(promptResult.evidence||[]).map((x:any,i:number)=><tr key={i}><td>{x.item}</td><td>{x.source}</td><td>{x.quote}</td></tr>)}</tbody></table><div className="actions" style={{marginTop:12}}><button className="btn" onClick={()=>downloadFile("FAKE_매뉴얼초안.json",JSON.stringify({prompt,result:promptResult,version,manualId},null,2),"application/json")}>프롬프트 및 초안 내보내기</button><button className="btn" onClick={()=>{patch(manualId,{status:"검토",note:"가상 현업 검토 요청"});log("Manual Studio",manualId+" 현업 검토 요청");setNotice("가상 현업 검토 요청을 저장했습니다.");}}>가상 현업 검토 요청</button></div>
+      <table className="table"><thead><tr><th>항목</th><th>출처</th><th>원문 근거</th></tr></thead><tbody>{(promptResult.evidence||[]).map((x:any,i:number)=><tr key={i}><td>{x.item}</td><td>{x.source}</td><td>{x.quote}</td></tr>)}</tbody></table><div className="actions" style={{marginTop:12}}><button className="btn" onClick={()=>downloadFile("시연_매뉴얼초안.json",JSON.stringify({prompt,result:promptResult,version,manualId},null,2),"application/json")}>프롬프트 및 초안 내보내기</button><button className="btn" onClick={()=>{patch(manualId,{status:"검토",note:"가상 현업 검토 요청"});log("Manual Studio",manualId+" 현업 검토 요청");setNotice("가상 현업 검토 요청을 저장했습니다.");}}>가상 현업 검토 요청</button></div>
     </div>}
 
     <div className="grid two" style={{marginTop:16}}>

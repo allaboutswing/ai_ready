@@ -21,7 +21,7 @@ export function makeDemoDraft(input:string,title:string):DemoDraft{
   if(approval.length>1)conflicts.push({topic:"승인권자 후보",values:approval,sources:evidence.filter(e=>approval.some(v=>e.quote.includes(v))).map(e=>e.source),reason:"서로 다른 승인권자 표현이 있습니다. 적용 조건을 확인해야 합니다."});
   return {manual:{title:"[가상 초안] "+title,purpose:"입력된 가상 원문에서 업무 기준 및 처리 표현을 추출하여 확인용 초안을 작성",scope:"입력 문단 범위 내 · 실제 업무 적용 금지",procedure:sentences.filter(s=>!s.startsWith("[")).slice(0,8).length?sentences.slice(0,8):["현업 확인 필요: 처리 절차 미확인"],criticalValues:criticalValues.length?criticalValues:["현업 확인 필요: 핵심값 미확인"],conditions:sentences.filter(s=>/경우|조건|요건/.test(s)),exceptions:sentences.filter(s=>/예외/.test(s)),terms:[]},evidence,conflicts,reviewItems:[...conflicts.map(c=>({item:c.topic,reason:c.reason,priority:"HIGH"})),{item:"원문 최신성·업무 적용 범위",reason:"가상 규칙 추출 결과로 자동 확정할 수 없습니다. 시행일·승인 이력·문맥 검토 필요.",priority:"MEDIUM"}]};
 }
-export function fakeSource(taskId:string){
+export function demoSource(taskId:string){
   const task=TASKS.find(t=>t.id===taskId)||TASKS[0];
   const docs=DOCUMENTS.filter(d=>d.taskId===task.id).slice(0,2);
   return {task,docs,input:docs.map(d=>`[${d.id} · ${d.title.replace(/^\[가상\]\s*/,"")}]\n${d.excerpt}`).join("\n\n")};
