@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
+import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
 
@@ -282,7 +282,7 @@ function ManualWorkbench(){
     role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용해 현업 검토용 초안을 작성해.",
     input:demoSource(TASKS[0].id).input,
     task:"1. 업무 목적·처리절차·담당·기한·조건·예외·승인 기준을 추출해.\n2. 문서별 동일 항목을 비교해 상충을 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 작성해.\n4. 상충·누락은 '현업 확인 필요'로 분리해.",
-    output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거가 포함된 표준 업무매뉴얼 초안과 상충 목록.",
+    output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거가 포함된 제도·프로세스 초안, 핵심 수치 표, 적용 조건·슬롯·분기표, FAQ·용어집, 근거 및 상충 목록. (아래 구조화 예시는 사전 구성된 가상 데이터이며 실행 결과와 구분.)",
     constraints:"원문의 의미를 보존하고 자료에 없는 내용은 생성하지 마. 금액·비율·기한·승인권자는 원문을 유지해. 문서 간 값은 모두 병기하고 불확실한 사항은 현업 확인 필요로 표시해."
   };
   const conflictPrompt={...defaultPrompt,role:"너는 금융투자 업무 기준의 상충과 개정 영향 분석 전문가야.",input:"[가상 지침 A · DOC-00001 p.17]\n퇴직연금 계좌 이전 요청은 3영업일 이내 처리하며 예외사항 발생 시 팀장 승인을 받는다.\n\n[가상 매뉴얼 B · DOC-00002 p.8]\n계좌 이전 요청은 5영업일 이내 처리하며 예외사항 발생 시 부서장 승인을 받는다.",task:"1. 처리기한과 승인권자 표현을 문서별로 추출해.\n2. 상충 후보를 근거와 함께 병기해.\n3. 적용 기준을 임의 확정하지 말고 검토 필요 항목을 작성해."};
@@ -397,6 +397,7 @@ function ManualWorkbench(){
       ].map(([a,b])=><div className="standard-row" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
     </div>
 
+    <KnowledgeStructureExample onLoad={(tid)=>{chooseTask(tid);window.scrollTo({top:0,behavior:"smooth"});}}/>
     <ManualPortfolio onSelect={(tid,mid)=>{chooseTask(tid,mid);window.scrollTo({top:0,behavior:"smooth"});}}/>
   </>;
 }
