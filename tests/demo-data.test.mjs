@@ -16,7 +16,9 @@ assert.equal(PEOPLE.filter(p=>p.survey==="완료").length,272);
 assert.equal(INTERVIEWS.filter(p=>p.status==="완료").length,48);
 console.log("12 synthetic fixture assertions passed");
 
-assert.deepEqual(POC.map(p=>p.name),["모비젠","퀀텀에이아이","AWS Neptune"]);
-assert.equal(new Set(POC.map(p=>p.id)).size,3);
+assert.deepEqual(POC.map(p=>p.name),["모비젠","퀀텀에이아이","후보A","후보B","후보C"]);
+assert.equal(new Set(POC.map(p=>p.id)).size,5);
 assert.ok(POC.every(p=>p.scores.reduce((a,b)=>a+b,0)===80&&p.status==="대기"));
-console.log("3 PoC candidate assertions passed");
+assert.deepEqual(POC.map(p=>p.id),["POC-MOBIGEN","POC-QUANTUM-AI","POC-CANDIDATE-A","POC-CANDIDATE-B","POC-CANDIDATE-C"]);
+assert.equal(new Set(POC.map(p=>p.scores)).size,5);
+console.log("5 PoC candidate assertions passed");

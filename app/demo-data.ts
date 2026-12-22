@@ -59,7 +59,9 @@ export const PROJECTS=[
 export const POC=[
   {id:"POC-MOBIGEN",name:"모비젠"},
   {id:"POC-QUANTUM-AI",name:"퀀텀에이아이"},
-  {id:"POC-AWS-NEPTUNE",name:"AWS Neptune"}
+  {id:"POC-CANDIDATE-A",name:"후보A"},
+  {id:"POC-CANDIDATE-B",name:"후보B"},
+  {id:"POC-CANDIDATE-C",name:"후보C"}
 ].map(candidate=>({...candidate,scores:[20,16,20,16,8],status:"대기",note:"시연 초기값 · 실제 성능 측정 결과가 아님"}));
 export const AGENTS=[
   ["Diagnosis Assistant","문서 등급·정비 대상 분석"],["Manual Draft Assistant","표준 매뉴얼 초안 작성"],["Quality Validator","근거 및 상태 점검"],["Review Assistant","현업 의견 정리"],["Ontology Builder","업무 관계 후보 생성"],["Graph RAG","가상 원문 검색"]
