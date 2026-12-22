@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import {Search,Settings as SettingsIcon,History} from "lucide-react";
 import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile, readDemoStorage } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
@@ -34,9 +35,9 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
     </aside>
     <main className="main">
       <header className="topbar">
-        <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="문서 통합 검색" placeholder="문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn" type="submit">검색</button></form>
+        <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="문서 통합 검색" placeholder="문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn primary topbar-action" type="submit" aria-label="검색"><Search size={16} aria-hidden="true"/><span>검색</span></button></form>
         <div className="top-actions">
-          <span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn" onClick={()=>setPage("Settings")}>설정</button><button className="avatar demo-avatar" title="실행 이력" aria-label="실행 이력" onClick={()=>setPage("Agent Center")}>{store.runs.length}</button>
+          <span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn topbar-action" aria-label="설정" onClick={()=>setPage("Settings")}><SettingsIcon size={16} aria-hidden="true"/><span>설정</span></button><button className="btn topbar-action topbar-history" title="실행 이력" aria-label={"실행 이력 "+store.runs.length+"건"} onClick={()=>setPage("Agent Center")}><History size={16} aria-hidden="true"/><span>실행 이력</span><b>{store.runs.length}</b></button>
         </div>
       </header>
       <div className="content">{children}</div>

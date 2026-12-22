@@ -1,6 +1,6 @@
-export const CHART_COLORS=["#245AA5","#6B9BD2","#D9A041","#A5B1C2","#197F76","#8D79BE","#597694","#CF8157","#7A9AAB"];
-export const GRADE_COLORS=["#249574","#3F75BE","#D9A041","#A4AFBE"];
-export const STATUS_COLORS=["#249574","#3F75BE","#D9A041","#A4AFBE"];
+export const CHART_COLORS=["#103B68","#195894","#2676B6","#4A93CE","#70ABDE","#96C3EA","#B6D6F1","#D0E4F7","#E5EFFA"];
+export const GRADE_COLORS=["#164C83","#397EBD","#83B6E6","#D2E4F6"];
+export const STATUS_COLORS=["#164C83","#397EBD","#83B6E6","#D2E4F6"];
 export const clampPercent=(v:number)=>Number.isFinite(v)?Math.min(100,Math.max(0,v)):0;
 export const share=(value:number,total:number)=>total>0?100*value/total:0;
 export type ChartItem={label:string;value:number;color?:string;detail?:string};
@@ -16,4 +16,14 @@ export function partitionTiles(items:ChartItem[]){
  let split=1,sum=sorted[0].value;
  while(split<sorted.length-1&&sum+sorted[split].value<=total*.55){sum+=sorted[split].value;split++;}
  return [sorted.slice(0,split),sorted.slice(split)].filter(row=>row.length).map(row=>({items:row,value:row.reduce((n,d)=>n+d.value,0)}));
+}
+
+// Keep labels legible on both light and dark blue fills.
+export function chartTextColor(hex:string){
+ const rgb=hex.replace(/^#/,"").match(/.{2}/g)?.map(v=>parseInt(v,16)/255);
+ if(!rgb||rgb.length!==3||rgb.some(v=>!Number.isFinite(v)))return "#081D33";
+ const [r,g,b]=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ const lum=.2126*r+.7152*g+.0722*b;
+ const whiteContrast=1.05/(lum+.05),darkContrast=(lum+.05)/(.05+.011);
+ return whiteContrast>=darkContrast?"#FFFFFF":"#081D33";
 }

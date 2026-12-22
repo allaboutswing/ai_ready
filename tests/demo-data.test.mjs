@@ -56,3 +56,8 @@ assert.equal(tiles.reduce((n,row)=>n+row.value,0),DOCUMENTS.length);
 assert.deepEqual(partitionTiles([{label:"empty",value:0}]),[]);
 assert.equal(donutSegments([{label:"empty",value:0}])[0].end,0);
 console.log("11 chart aggregation assertions passed");
+const {CHART_COLORS,GRADE_COLORS,STATUS_COLORS,chartTextColor}=await import("../app/demo-chart-data.ts");
+assert.ok([...CHART_COLORS,...GRADE_COLORS,...STATUS_COLORS].every(c=>{const [r,g,b]=c.slice(1).match(/../g).map(n=>parseInt(n,16));return b>=g&&g>=r;}));
+assert.equal(chartTextColor("#103B68"),"#FFFFFF");
+assert.equal(chartTextColor("#E5EFFA"),"#081D33");
+console.log("3 blue palette assertions passed");
