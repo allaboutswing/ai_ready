@@ -3,15 +3,15 @@ import { useEffect, useState } from "react";
 
 const menu = [
   ["Dashboard","HOME"],["Knowledge Intake","WORKSPACE"],["Data Diagnosis","WORKSPACE"],["Business Definition","WORKSPACE"],
-  ["Standardization","WORKSPACE"],["Quality Center","WORKSPACE"],["Review Center","WORKSPACE"],
+  ["Standardization","WORKSPACE"],["Quality Center","WORKSPACE"],["Review Center","WORKSPACE"],["Participation Monitor","WORKSPACE"],
   ["Knowledge Governance","GOVERNANCE"],["Ontology Studio","GOVERNANCE"],["Knowledge Graph","GOVERNANCE"],
   ["Platform Requirements","GOVERNANCE"],["PoC Evaluation","GOVERNANCE"],
   ["Agent Center","ADMINISTRATION"],["Settings","ADMINISTRATION"]
 ];
 
 const kpis = [
-  ["등록 문서","485","+32 이번 주"],["분석 완료","443","91.3% 완료"],["표준화 업무","7 / 10","70% 진행"],
-  ["Review Pending","12","8건 감소"],["Critical Error","0","Quality Gate PASS"]
+  ["분석 대상 문서","485","Demo Data"],["AI-Ready 진단","443","91.3% 완료"],["현업 참여율","89%","설문·인터뷰 통합"],
+  ["현업 의견","37","검토·분석 중"],["개선 반영","28","반영 완료"]
 ];
 
 function Shell({page,setPage,children}:{page:string,setPage:(p:string)=>void,children:React.ReactNode}) {
@@ -34,6 +34,7 @@ function Shell({page,setPage,children}:{page:string,setPage:(p:string)=>void,chi
         </div>
       </header>
       <div className="content">{children}</div>
+      <div className="global-demo-note"><b>Demo Data</b> · 본 화면은 예시 데이터입니다. 승인된 AI·보안 환경 내 협의 범위로 활용하며, 고객 원문은 외부 Demo 환경에 입력하지 않습니다.</div>
     </main>
   </div>
 }
@@ -44,17 +45,36 @@ function Title({name,desc}:{name:string,desc:string}) {
 
 function Dashboard(){
   return <>
-    <Title name="AI-Ready Knowledge Dashboard" desc="진단·업무정의·표준화·현업승인·품질확정·구축요건 도출까지 PI 수행 전 과정을 관리합니다."/>
-    <div className="grid kpis">{kpis.map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className={"kpi-value "+(a==="Critical Error"?"critical":"")}>{b}</div><div className={"kpi-foot "+(a==="Critical Error"?"up":"")}>{c}</div></div>)}</div>
+    <Title name="AI-Ready Knowledge Dashboard" desc="비정형 지식의 진단·분석·구조화와 현업 참여·검증을 지원하는 Agent 기반 프로젝트 수행 지원 도구입니다."/>
+    <div className="support-strip">
+      <div><b>01</b><span>비정형 데이터 현황 및<br/>AI-Ready 수준 진단</span></div>
+      <div><b>02</b><span>문서 품질 분석 및<br/>개선방안 도출</span></div>
+      <div><b>03</b><span>메타데이터·분류체계·<br/>온톨로지 설계 지원</span></div>
+      <div><b>04</b><span>참여 현황 모니터링<br/>현업 참여율 관리</span></div>
+      <div><b>05</b><span>분석 결과<br/>시각화 및 관리</span></div>
+    </div>
+    <div className="grid kpis">{kpis.map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{c}</div></div>)}</div>
     <div className="card" style={{marginBottom:16}}>
-      <div className="section-title">PI 수행 Workflow</div><div className="section-sub">본 사업 산출물 중심의 End-to-End 수행 흐름 · Ontology/KG는 후속 확장 검증으로 분리</div>
-      <div className="workflow">{[["Intake","자료 등록"],["Diagnosis","현황·중복·상충 진단"],["Define","업무 정의"],["Standardize","AI 매뉴얼 초안"],["Review","현업 수정·승인"],["Quality","품질 검증·확정"],["Requirements","구축 요건 도출"]].map((s,i)=><span key={s[0]} style={{display:"contents"}}><div className="step"><strong>{i+1}. {s[0]}</strong><span>{s[1]}</span></div>{i<6&&<div className="arrow">→</div>}</span>)}</div>
-      <div className="extension-strip"><span className="badge blue">후속 사업 확장 검증</span><b>Ontology → Knowledge Graph → Graph RAG / Agent</b><small>현 사업의 계약상 구축 대상이 아니라 확장 가능성을 검증·시연하는 영역</small></div>
+      <div className="section-title">Agent 기반 수행 지원 Flow</div><div className="section-sub">수집·진단 → 품질 분석 → 구조화 → 시각화 · 현업 참여와 검증은 전 과정에 연결</div>
+      <div className="workflow">{[["수집·진단","AI-Ready 수준 파악"],["품질 분석","중복·최신성·구조"],["구조화","메타데이터·분류체계"],["현업 검증","의견·전문가 검토"],["시각화","결과·참여현황 관리"]].map((s,i)=><span key={s[0]} style={{display:"contents"}}><div className="step"><strong>{i+1}. {s[0]}</strong><span>{s[1]}</span></div>{i<4&&<div className="arrow">→</div>}</span>)}</div>
     </div>
     <div className="grid two">
-      <div className="card"><div className="section-title">업무별 표준화 진행률</div>{[["WM 고객/계좌",92],["출납",86],["연금",74],["채권",61],["해외주식",43]].map(([n,v])=><div className="progress-row" key={n as string}><div className="progress-meta"><span>{n}</span><b>{v}%</b></div><div className="track"><div className="fill" style={{width:v+"%"}}/></div></div>)}</div>
-      <div className="card"><div className="section-title">현재 핵심 검토 이슈</div><div className="issue"><span className="badge red">CRITICAL</span><strong style={{display:"block",marginTop:8}}>처리기한 상충</strong><small>업무지침 3영업일 ↔ 기존 매뉴얼 5영업일</small></div><div className="issue"><span className="badge amber">REVIEW</span><strong style={{display:"block",marginTop:8}}>승인권자 확인 필요</strong><small>원문 근거와 시행일을 기준으로 현업 최종 판단 필요</small></div></div>
+      <div className="card"><div className="section-title">현업 참여 현황 <span className="badge blue">Demo Data</span></div>
+        <div className="participation-summary">
+          <div><span>설문</span><b>120</b><small>대상</small></div><div><span>완료</span><b>103</b><small>85.8%</small></div><div><span>인터뷰</span><b>32</b><small>대상</small></div><div><span>완료</span><b>24</b><small>75.0%</small></div>
+        </div>
+        { [["WM","92"],["연금","87"],["출납","81"],["채권","95"]].map(([n,v])=><div className="progress-row" key={n}><div className="progress-meta"><span>{n}</span><b>{v}%</b></div><div className="track"><div className="fill" style={{width:v+"%"}}/></div></div>)}
+      </div>
+      <div className="card"><div className="section-title">현업 의견 반영 현황</div>
+        {[
+          ["문서 최신성 확인 필요","분석 반영","green"],
+          ["업무 용어 표준화 필요","현업 확인","amber"],
+          ["중복 자료 정리 필요","반영 완료","green"],
+          ["검색 편의성 개선 필요","검토 중","blue"]
+        ].map(([t,s,cl])=><div className="feedback-row" key={t}><span>{t}</span><span className={"badge "+cl}>{s}</span></div>)}
+      </div>
     </div>
+    <div className="card fde-flow" style={{marginTop:16}}><div className="section-title">현업과 함께 검증하고 개선</div><div className="fde-steps">{["현업 의견 수집","AI-Ready Studio 분석","CJ 전문가 검토","미래에셋증권 현업 검증","분석 결과 보완","개선안 반영"].map((v,i)=><span key={v}>{v}{i<5&&<b>→</b>}</span>)}</div><div className="section-sub">AI 분석 + 전문가 검토 + 현업 검증</div></div>
   </>
 }
 
@@ -73,7 +93,7 @@ function Standardize({onNext}:{onNext:(text:string)=>void}){
 }
 
 function Quality({onNext}:{onNext:()=>void}){
-  const qs=[["근거 추적성","100%","PASS","문서·페이지·문장 근거 연결"],["핵심 기준값 일치","100%","PASS","금액·비율·기한·승인권자 대조"],["완전성","98%","PASS","필수 업무 항목 누락 검사"],["의미 보존","96%","PASS","원문 의미 왜곡 여부"],["일관성","95%","PASS","동일 업무 기준 표현 일치"],["상충 탐지","100%","PASS","문서 간 상충 식별 여부"],["재현성","97%","PASS","동일 조건 재실행 결과 안정성"]];
+  const qs=[["원문 근거","100%","PASS","문서·페이지·문장 근거 연결"],["정확성","100%","PASS","핵심 기준값과 업무 기준 대조"],["완전성","98%","PASS","필수 업무 항목 누락 검사"],["일관성","95%","PASS","동일 업무 기준 표현 일치"],["최신성","96%","PASS","시행일·버전·개정 이력 확인"],["현업 검증","92%","PASS","담당 부서 검토·승인 현황"],["의견 반영","89%","PASS","수집 의견의 분석·개선 반영 상태"]];
   return <><Title name="Quality Center" desc="표준 업무매뉴얼 품질을 7개 측정 관점에서 검증하고 증적을 관리합니다."/>
     <div className="demo-note">가상 데이터 기반 개선 화면 예시 · 최종 측정지표와 임계치는 발주사 협의 후 확정</div>
     <div className="grid quality-grid">{qs.map(([a,b,s,d])=><button className="card quality-item quality-click" key={a}><h3>{a}</h3><div className="big">{b}</div><span className="badge green">{s}</span><p>{d}</p><small>클릭 시 검증 대상·측정 방법·오류 목록·원문 근거 확인</small></button>)}</div>
@@ -90,7 +110,7 @@ function Review(){
     approver:{title:"승인권자 확인",a:"팀장",b:"부서장",sourceA:"연금업무지침 · 예외 처리 절",sourceB:"과거 FAQ · 승인 절차",recommend:"규정성 문서를 우선하고 FAQ는 참고자료로 분류하는 안을 제시합니다."}
   };
   const x=issues[selected];
-  return <><Title name="Review Center" desc="AI가 상충·저신뢰 항목만 선별하여 현업의 검토 부담을 최소화합니다."/>
+  return <><Title name="Review Center" desc="AI가 단독으로 결정하지 않고 CJ 전문가와 미래에셋증권 현업이 함께 검증해 결과를 확정합니다."/><div className="review-principle">AI 분석 → CJ 전문가 검토 → 미래에셋증권 현업 검증 → 분석 결과 보완 → 개선안 반영</div>
     <div className="review-layout">
       <div className="card"><div className="section-title">현업 확인 필요 목록</div>{[["deadline","CRITICAL","퇴직연금 계좌이전","처리기한 3일 ↔ 5일"],["approver","REVIEW","퇴직연금 예외처리","승인권자 팀장 ↔ 부서장"]].map(([id,s,t,d])=><button className={"review-list-item "+(selected===id?"active":"")} key={id} onClick={()=>{setSelected(id);setDecision("pending");}}><span className={"badge "+(s==="CRITICAL"?"red":"amber")}>{s}</span><b>{t}</b><small>{d}</small></button>)}</div>
       <div className="card"><div className="section-title">검토 상세</div><h2>{x.title}</h2><div className="compare-grid"><div><label>원문 A</label><strong>{x.a}</strong><p>{x.sourceA}</p></div><div><label>원문 B</label><strong>{x.b}</strong><p>{x.sourceB}</p></div></div><div className="ai-recommend"><b>AI 검토 의견</b><p>{x.recommend}</p></div><label className="review-label">현업 의견</label><textarea className="ontology-input" defaultValue="최신 시행 문서를 기준으로 확정합니다."/><div className="actions" style={{marginTop:12}}><button className="btn" onClick={()=>setDecision("rejected")}>반려</button><button className="btn" onClick={()=>setDecision("edited")}>수정 후 승인</button><button className="btn primary" onClick={()=>setDecision("approved")}>승인</button></div>{decision!=="pending"&&<div className={"decision-box "+decision}>처리 결과: {decision==="approved"?"승인 완료":decision==="edited"?"수정 후 승인":"반려"}</div>}</div>
@@ -259,7 +279,7 @@ function OntologyStudio({goGraph,initialText}:{goGraph:(result:OntologyResult)=>
       setError("OpenAI API 호출 중 오류가 발생했습니다.");
     } finally { setLoading(false); }
   }
-  return <><Title name="Ontology Studio" desc="후속 구축을 위한 Ontology·Knowledge Graph 확장 가능성을 기술 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
+  return <><Title name="Ontology Studio" desc="메타데이터·분류체계 기반의 Ontology 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
     <div className="ontology-layout">
       <div className="card history-panel">
         <div className="section-title">최근 Ontology 분석</div>
@@ -427,6 +447,31 @@ function BusinessDefinition(){
   </>;
 }
 
+function ParticipationMonitor(){
+  const opinions=[
+    ["문서 최신성 확인 필요","인터뷰","퇴직연금","분석 반영","연금업무팀"],
+    ["업무 용어 표준화 필요","설문","WM","현업 확인","WM기획팀"],
+    ["중복 자료 정리 필요","인터뷰","출납","반영 완료","업무지원팀"],
+    ["검색 편의성 개선 필요","설문","전사","검토 중","공통"],
+    ["예외처리 기준 명확화 필요","인터뷰","채권","후속 확인","채권영업팀"]
+  ];
+  return <><Title name="Participation Monitor" desc="설문·인터뷰 등 현업 참여 현황을 관리하고, 수집된 의견을 진단·분석·개선 과정과 연결합니다."/>
+    <div className="demo-note">Demo Data · 설문과 인터뷰를 AI가 자동 수행하는 기능이 아니라, 프로젝트 참여 현황과 의견 반영 상태를 관리하는 수행 지원 기능입니다.</div>
+    <div className="grid kpis">{[
+      ["설문 대상","120","완료 103 · 진행 9 · 미응답 8"],
+      ["인터뷰 대상","32","완료 24 · 예정 5 · 후속확인 3"],
+      ["현업 의견","37","신규·검토·반영 포함"],
+      ["반영 완료","28","75.7%"],
+      ["후속 확인","5","현업 재확인 필요"]
+    ].map(([a,b,d])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{d}</div></div>)}</div>
+    <div className="grid two">
+      <div className="card"><div className="section-title">부서별 참여율</div>{[["WM","92"],["연금","87"],["출납","81"],["채권","95"],["해외주식","84"]].map(([n,v])=><div className="progress-row" key={n}><div className="progress-meta"><span>{n}</span><b>{v}%</b></div><div className="track"><div className="fill" style={{width:v+"%"}}/></div></div>)}</div>
+      <div className="card"><div className="section-title">의견 처리 Flow</div><div className="opinion-flow">{["설문·인터뷰","현업 의견 수집","의견 분류","분석","개선사항 도출","현업 검증","결과 반영"].map((v,i)=><span key={v}>{v}{i<6&&<b>→</b>}</span>)}</div></div>
+    </div>
+    <div className="card" style={{marginTop:16}}><div className="section-title">현업 의견 반영 현황</div><table className="table"><thead><tr><th>의견</th><th>출처</th><th>업무</th><th>상태</th><th>담당</th></tr></thead><tbody>{opinions.map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===3?<span className={"badge "+(v==="반영 완료"||v==="분석 반영"?"green":v==="검토 중"?"blue":"amber")}>{v}</span>:v}</td>)}</tr>)}</tbody></table></div>
+  </>;
+}
+
 function KnowledgeGovernance(){
   return <><Title name="Knowledge Governance" desc="지식의 생성·검토·승인·배포·폐기 기준과 책임체계를 관리합니다."/>
     <div className="grid kpis">{[["승인 지식","318","71.8%"],["검토중","42","현업 Review"],["만료 예정","17","30일 이내"],["Owner 미지정","6","조치 필요"],["정책 위반","0","Critical"]].map(([a,b,c])=><div className="card" key={a}><div className="kpi-label">{a}</div><div className="kpi-value">{b}</div><div className="kpi-foot">{c}</div></div>)}</div>
@@ -495,6 +540,7 @@ export default function Home(){
   else if(page==="Standardization") content=<Standardize onNext={(t)=>{setWorkflowText(t);setPage("Review Center");}}/>;
   else if(page==="Quality Center") content=<Quality onNext={()=>setPage("Platform Requirements")}/>;
   else if(page==="Review Center") content=<Review/>;
+  else if(page==="Participation Monitor") content=<ParticipationMonitor/>;
   else if(page==="Knowledge Governance") content=<KnowledgeGovernance/>;
   else if(page==="Ontology Studio") content=<OntologyStudio initialText={workflowText||undefined} goGraph={(result)=>{setOntologyData(result);try{localStorage.setItem("ai-ready:ontology:result",JSON.stringify(result));}catch{}setPage("Knowledge Graph");}}/>;
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
