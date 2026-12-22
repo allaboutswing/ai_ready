@@ -151,3 +151,9 @@
 @media(min-width:1041px){.demo-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}.demo-kpis>.card{padding:16px}}
 @media(min-width:1041px) and (max-width:1250px){.viz-overview-card .viz-head{min-height:80px;align-content:flex-start}}
 @media(min-width:761px) and (max-width:1040px){.demo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-kpis>.card:last-child:nth-child(5){grid-column:span 2}}
+
+/* The complete brand lockup is a keyboard-accessible home button. */
+.brand-home{border:0;background:transparent;width:calc(100% - 16px);padding:0;text-align:left;cursor:pointer;font-family:inherit;line-height:1.2;border-radius:9px;transition:background .15s,box-shadow .15s}
+.brand-home .brand-mark{flex-shrink:0}
+.brand-home:hover{background:#1e5084;box-shadow:0 0 0 6px #1e5084}
+.brand-home:focus-visible{outline:3px solid #75b8f7;outline-offset:5px}

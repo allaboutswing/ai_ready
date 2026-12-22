@@ -27,7 +27,7 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
   let last="";
   return <div className="app">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark">AI</div><span>CJ AI-Ready Studio</span></div>
+      <button type="button" className="brand brand-home" aria-label="CJ AI-Ready Studio 홈으로 이동" title="홈으로 이동" onClick={()=>{setPage("Dashboard");window.scrollTo({top:0,behavior:"auto"});}}><span className="brand-mark" aria-hidden="true">AI</span><span>CJ AI-Ready Studio</span></button>
       {menu.map(([label,group]) => <div key={label}>
         {last!==group && (last=group) && <div className="nav-group">{group}</div>}
         <button className={"nav "+(page===label?"active":"")} onClick={()=>setPage(label)}><span className="dot"/>{label}</button>
