@@ -1,4 +1,5 @@
 "use client";
+import {DualManual} from "./demo-enhanced";
 import { useEffect, useState } from "react";
 import {Search,Settings as SettingsIcon,History} from "lucide-react";
 import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
@@ -399,6 +400,7 @@ function ManualWorkbench(){
     </div>
 
     <KnowledgeStructureExample onLoad={(tid)=>{chooseTask(tid);window.scrollTo({top:0,behavior:"smooth"});}}/>
+    <DualManual draft={promptResult} taskId={taskId} manualId={manualId} version={version}/>
     <ManualPortfolio onSelect={(tid,mid)=>{chooseTask(tid,mid);window.scrollTo({top:0,behavior:"smooth"});}}/>
   </>;
 }

@@ -23,3 +23,12 @@ node --experimental-strip-types tests/demo-data.test.mjs
 - PoC 후보 5개는 모비젠, 퀀텀에이아이, 후보A, 후보B, 후보C이며 동일한 시연용 초기 점수를 사용합니다. PoC 점수, 품질 평가지표, 문서 규칙, 모든 담당자 및 수치는 임의 시연용 값입니다. 실제 운영 환경 및 실제 고객 데이터에 적용하지 마십시오.
 
 - WM 분류체계(대·중·소분류)와 채널별 문서 용량, 본문/OCR·첨부·링크 형식, 지식 유형·이관 후보를 생성합니다. 실제 게시글·식별자·실측 용량을 사용하지 않습니다. ISA 슬롯·분기 매칭은 처리 상태 시연이며 실제 가입 자격·법령 판단이 아닙니다. 제외된 채널의 문서 1,174건은 집계에서 제거되며 기존 문서 ID와 나머지 브라우저 편집 내역은 유지합니다. 제외된 원문에 의존하는 저장된 분석 결과는 초기화합니다.
+
+### Methodology workbench
+- Data Assessment: layout-based parser route selection and manual correction logs; attached comparison metrics are reference material, not Studio performance.
+- Knowledge Management: independent business/regime classification, ambiguity review, audience/publication review and source-to-knowledge-to-manual mapping with impact analysis.
+- Manual Studio: one draft, two representations (human-readable Markdown and structured AI JSON), with evidence CSV.
+- Quality Gate: six independent proposed targets, critical-error gate, and editable paired benchmark cases (Coverage, Hit@K, Recall@K, MRR@K, correctness, faithfulness, completeness).
+- Project Control / Settings: two-week checklist, issue ownership and decision tracking, and an editable access-policy design.
+- All workbench changes persist in the existing browser workspace and can be exported. No real customer data, automated legal approval, server authorization, external parser execution, or live LLM evaluation is implied.
+- Run `node --test tests/*.test.mjs` for fixture and metric tests.
