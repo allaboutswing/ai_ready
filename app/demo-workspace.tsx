@@ -1,4 +1,5 @@
 "use client";
+import {ExcelCenter} from "./demo-excel";
 import {AssetLibrary,GapPanel,KMSPanel,WorkDefinition,WorkloadPanel,ApprovalPanel,SchedulePanel,ExpansionPanel,POCPanel,pocState,DeliverySummary} from "./demo-delivery";
 import {KnowledgeEnhancement,EnhancedQuality,ParserPanel,ProjectPanel,PolicyPanel} from "./demo-enhanced";
 import {ArrowRight,ClipboardCheck,Database,FileText,ShieldCheck,Users} from "lucide-react";
@@ -31,6 +32,9 @@ function useStore(){
   const requirements=useMemo(()=>merge(REQUIREMENTS,store),[store]);
   const poc=useMemo(()=>merge(POC,store),[store]);
   function patch(id:string,changes:Record<string,unknown>){setStore(s=>({...s,patches:{...s.patches,[id]:{...s.patches[id],...changes}}}));}
+  function applyBatch(batch:Record<string,Record<string,unknown>>,summary:string){
+    setStore(s=>{const patches={...s.patches};for(const [id,changes] of Object.entries(batch))patches[id]={...patches[id],...changes};return {...s,patches,runs:[{id:String(Date.now())+"-Excel",agent:"Excel Import",time:new Date().toISOString(),result:summary},...s.runs].slice(0,50)};});
+  }
   function addDocument(taskId:string){
     const task=TASKS.find(t=>t.id===taskId)||TASKS[0];const doc=DOCUMENTS.find(d=>d.taskId===task.id)||DOCUMENTS[0];
     const newDoc={...doc,id:`DOC-DEMO-${Date.now()}`,title:`${task.task} 신규 점검표`,category:"점검표",version:"v1.0",grade:"B" as const,score:78,status:"대기",issue:"메타데이터 확인 필요",migration:"정비 후 이관",postId:`POST-DEMO-${Date.now()}`};
@@ -38,7 +42,7 @@ function useStore(){
   }
   const log=(agent:string,result:string)=>setStore(s=>({...s,runs:[{id:String(Date.now())+"-"+agent,agent,time:new Date().toISOString(),result},...s.runs].slice(0,50)}));
   const reset=()=>{for(const key of Object.keys(localStorage))if(key.startsWith("cj-ai-ready:fake-demo:"))localStorage.removeItem(key);setStore(base());};
-  return {store,docs,manuals,people,interviews,feedback,projects,requirements,poc,patch,addDocument,log,reset,saved,setSettings:(patch:Partial<Store["settings"]>)=>setStore(s=>({...s,settings:{...s.settings,...patch}}))};
+  return {store,docs,manuals,people,interviews,feedback,projects,requirements,poc,patch,applyBatch,addDocument,log,reset,saved,setSettings:(patch:Partial<Store["settings"]>)=>setStore(s=>({...s,settings:{...s.settings,...patch}}))};
 }
 const Context=createContext<ReturnType<typeof useStore>|null>(null);
 export function DemoProvider({children}:{children:ReactNode}){const value=useStore();return <Context.Provider value={value}>{children}</Context.Provider>;}
@@ -151,3 +155,5 @@ export function KnowledgeStructureExample({onLoad}:{onLoad:(taskId:string)=>void
  </div>;
 }
 
+
+export function ExcelWorkspace(){const {docs,manuals,people,interviews,feedback,projects,requirements,poc,store,applyBatch}=useDemo();return <><DemoTitle title="Excel Center" desc="표준 Excel 양식으로 프로젝트 데이터를 검증하고 일괄 업데이트합니다."/><ExcelCenter docs={docs} manuals={manuals} people={people} interviews={interviews} feedback={feedback} projects={projects} requirements={requirements} poc={poc} runs={store.runs} patches={store.patches} applyBatch={applyBatch}/></>;}

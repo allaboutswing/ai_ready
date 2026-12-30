@@ -3,7 +3,7 @@ import {AssetLibrary,ReconcilePanel} from "./demo-delivery";
 import {DualManual} from "./demo-enhanced";
 import { useEffect, useState } from "react";
 import {Search,Settings as SettingsIcon,History} from "lucide-react";
-import { DemoProvider, useDemo, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
+import { DemoProvider, useDemo, ExcelWorkspace, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile, readDemoStorage } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
 
@@ -20,6 +20,7 @@ const menu = [
   ["Ontology Design","FUTURE"],
   ["Knowledge Graph","FUTURE"],
   ["Agent Center","ADMIN"],
+  ["Excel Center","ADMIN"],
   ["Settings","ADMIN"]
 ];
 
@@ -429,6 +430,7 @@ function DemoHome(){
   else if(page==="Ontology Design") content=<OntologyStudio goGraph={goGraph}/>;
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Agent Center") content=<AgentWorkspace navigate={setPage}/>;
+  else if(page==="Excel Center") content=<ExcelWorkspace/>;
   else if(page==="Settings") content=<SettingsWorkspace/>;
   return <Shell page={page} setPage={setPage} onSearch={q=>{setQuery(q);setPage("Data Assessment");}}>{content}</Shell>;
 }
