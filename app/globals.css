@@ -289,20 +289,28 @@
 @media(max-width:760px){.workflow-sidebar{display:none;position:fixed;width:min(280px,85vw);inset:0 auto 0 0;z-index:80;overflow:auto}.workflow-sidebar.menu-open{display:block}.work-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:7px}.work-menu-backdrop{display:block;position:fixed;inset:0;border:0;background:#102f5977;z-index:79}.app>.main{width:100%;margin-left:0;min-width:0}.topbar{gap:6px;padding:8px;flex-wrap:wrap;height:auto}.topbar .top-actions{flex-wrap:wrap}.content{padding:12px}.work-guide-actions{flex-wrap:wrap}.project-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.project-stage-grid{grid-template-columns:1fr}}
 
-/* Keep individual work areas short while preserving all mounted panel state. */
+/* Connected tab navigation, distinct from normal action buttons. */
 .workspace-tabs{min-width:0;position:relative}
-.workspace-tabbar{display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;position:sticky;top:70px;z-index:9;background:#f5f7fb;border-bottom:1px solid #c7d9ec;padding:8px 0 7px;margin-bottom:16px;scroll-padding:4px}
-.workspace-tabbar button{flex:0 0 auto;border:1px solid #c9d8e9;border-radius:8px;background:#fff;color:#35577e;padding:10px 13px;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
-.workspace-tabbar button:hover{background:#e6f1fd;color:#184b83}.workspace-tabbar button[aria-selected=true]{border-color:#194d83;background:#194d83;color:white;box-shadow:0 2px 5px #174a8026}
-.workspace-tabbar button:focus-visible{outline:3px solid #77b6f6;outline-offset:-2px}
-.workspace-tabpanel{min-width:0;display:flow-root}.workspace-tabpanel[hidden]{display:none!important}
+.workspace-tabbar{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;position:sticky;top:70px;z-index:9;padding:8px 8px 0;margin:0;border:1px solid #c4d6e8;border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(to top,#c4d6e8 1px,#e8eff7 1px);scroll-padding:8px}
+.workspace-tabbar button{position:relative;flex:0 0 auto;min-height:44px;border:1px solid transparent;border-top-width:3px;border-radius:8px 8px 0 0;background:transparent;color:#536c86;padding:9px 16px 11px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.workspace-tabbar button:hover{background:#dce9f6;color:#1b527e}
+.workspace-tabbar button[aria-selected=true]{border-color:#c4d6e8;border-top-color:#2865a1;border-bottom-color:#fff;background:#fff;color:#174b82;font-weight:750;box-shadow:none;z-index:1}
+.workspace-tabbar button:focus-visible{outline:2px solid #317cb8;outline-offset:-4px}
+.workspace-tabpanel{min-width:0;display:flow-root;background:#fff;border:1px solid #c4d6e8;border-top:0;border-radius:0 0 12px 12px;padding:16px}
+.workspace-tabpanel[hidden]{display:none!important}
 .workspace-tabpanel>.card:first-child,.workspace-tabpanel>.adv-panel:first-child{margin-top:0!important}
+/* Sub-tabs use a quieter underline treatment, not standalone primary buttons. */
+.adv-tabs,.demo-tabs{gap:12px;align-items:stretch;border-bottom:1px solid #d7e3ef;flex-wrap:nowrap;overflow-x:auto}
+.adv-tabs .btn,.demo-tabs .btn{flex:0 0 auto;min-height:38px;padding:9px 12px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#566f88;box-shadow:none;font-size:13px;white-space:nowrap}
+.adv-tabs .btn.primary,.demo-tabs .btn.primary{background:transparent;color:#174b82;border-bottom-color:#2865a1;box-shadow:none;font-weight:750}
+.adv-tabs .btn:hover,.demo-tabs .btn:hover{background:#edf4fc;color:#174b82}
+.adv-tabs .btn:focus-visible,.demo-tabs .btn:focus-visible{outline:2px solid #317cb8;outline-offset:-3px}
 .tab-context-row label{display:flex;align-items:center;gap:10px;font-weight:650}
 .tab-context-row{margin-bottom:12px}
 .viz-dashboard.tab-dashboard-pair>.card{grid-column:span 6}
 .workspace-tabpanel>.history-panel{max-height:none}
 @media(max-width:1040px){.viz-dashboard.tab-dashboard-pair>.card{grid-column:span 12}}
-@media(max-width:760px){.workspace-tabbar{position:static;margin-bottom:10px;gap:5px}.workspace-tabbar button{font-size:12px;padding:8px 10px}}
+@media(max-width:760px){.workspace-tabbar{position:static;padding:5px 5px 0;gap:2px}.workspace-tabbar button{font-size:13px;padding:8px 10px;min-height:43px}.workspace-tabpanel{padding:10px}}
 .viz-dashboard.tab-dashboard-triple>.card{grid-column:span 4}
 @media(max-width:1040px){.viz-dashboard.tab-dashboard-triple>.card{grid-column:span 12}}
 .work-selection-summary{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#325779;font-size:12px;margin:8px 0 3px;padding:9px 12px;background:#eef5fc;border:1px solid #d7e6f4;border-radius:8px}
