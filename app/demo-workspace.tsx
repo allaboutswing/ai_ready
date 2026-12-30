@@ -1,4 +1,6 @@
 "use client";
+import {DiagnosisEngine} from "./demo-diagnosis";
+import {DIAG_PREFIX,type DiagnosisRecord} from "./demo-diagnosis-data";
 import {ExcelCenter} from "./demo-excel";
 import {AssetLibrary,GapPanel,KMSPanel,WorkDefinition,WorkloadPanel,ApprovalPanel,SchedulePanel,ExpansionPanel,POCPanel,pocState,DeliverySummary} from "./demo-delivery";
 import {KnowledgeEnhancement,EnhancedQuality,ParserPanel,ProjectPanel,PolicyPanel} from "./demo-enhanced";
@@ -46,9 +48,12 @@ function useStore(){
     const newDoc={...doc,id:`DOC-DEMO-${Date.now()}`,title:`${task.task} 신규 점검표`,category:"점검표",version:"v1.0",grade:"B" as const,score:78,status:"대기",issue:"메타데이터 확인 필요",migration:"정비 후 이관",postId:`POST-DEMO-${Date.now()}`};
     setStore(s=>({...s,added:[newDoc,...s.added]}));return newDoc.id;
   }
+  function registerDiagnosis(doc:DocumentRecord,record:DiagnosisRecord){
+    setStore(s=>s.added.some(d=>d.id===doc.id)?s:{...s,added:[doc,...s.added],patches:{...s.patches,[DIAG_PREFIX+doc.id]:{record}},runs:[{id:String(Date.now())+"-diag",agent:"Diagnosis Assistant",time:new Date().toISOString(),result:doc.id+" 실제 파일 진단 등록"},...s.runs].slice(0,50)});
+  }
   const log=(agent:string,result:string)=>setStore(s=>({...s,runs:[{id:String(Date.now())+"-"+agent,agent,time:new Date().toISOString(),result},...s.runs].slice(0,50)}));
   const reset=()=>{if(user.role==="관리자")setStore(base());};
-  return {store,docs,manuals,people,interviews,feedback,projects,requirements,poc,patch,applyBatch,addDocument,log,reset,saved,save,load,ready,saving,error,loadKey,importLocal,isAdmin:user.role==="관리자",setSettings:(patch:Partial<Store["settings"]>)=>setStore(s=>({...s,settings:{...s.settings,...patch}}))};
+  return {store,docs,manuals,people,interviews,feedback,projects,requirements,poc,patch,applyBatch,addDocument,registerDiagnosis,log,reset,saved,save,load,ready,saving,error,loadKey,importLocal,isAdmin:user.role==="관리자",setSettings:(patch:Partial<Store["settings"]>)=>setStore(s=>({...s,settings:{...s.settings,...patch}}))};
 }
 const Context=createContext<ReturnType<typeof useStore>|null>(null);
 export function DemoProvider({children}:{children:ReactNode}){const value=useStore();return <Context.Provider value={value}>{value.ready?<div key={value.loadKey} style={{display:"contents"}}>{children}</div>:<div className="auth-main"><div className="auth-card"><h2>중앙 워크스페이스</h2><p>{value.error||"데이터를 불러오는 중입니다."}</p>{value.error&&<button className="btn primary" onClick={value.load}>다시 시도</button>}</div></div>}</Context.Provider>;}
@@ -98,7 +103,7 @@ export function DemoDashboard({navigate}:{navigate:(p:string)=>void}){
 }
 
 export function DocumentWorkspace({management=false,initialQuery="",extra}:{management?:boolean;initialQuery?:string;extra?:{lineage?:ReactNode;laws?:ReactNode;terms?:ReactNode;parsing?:ReactNode}}){
-  const {docs,manuals,store,patch,addDocument,log}=useDemo();
+  const {docs,manuals,store,patch,addDocument,registerDiagnosis,log}=useDemo();
   const [workTab,setWorkTab]=useState(initialQuery?"inventory":"overview");
   const [query,setQuery]=useState(initialQuery);const [dept,setDept]=useState("전체 부서");const [channel,setChannel]=useState("전체 채널");const [filter,setFilter]=useState("전체");const [domain,setDomain]=useState("전체 업무");const [board,setBoard]=useState("전체 게시판");const [layout,setLayout]=useState("전체 형식");const [page,setPage]=useState(0);const [selected,setSelected]=useState<string>("DOC-00001");const [newTask,setNewTask]=useState(TASKS[0].id);const [notice,setNotice]=useState("");
   useEffect(()=>{setQuery(initialQuery);setPage(0);if(initialQuery)setWorkTab("inventory");},[initialQuery]);
@@ -106,7 +111,7 @@ export function DocumentWorkspace({management=false,initialQuery="",extra}:{mana
   const current=docs.find(d=>d.id===selected);
   const [edit,setEdit]=useState({owner:"",security:"사내",category:"",version:"",date:""});
   useEffect(()=>{if(current)setEdit({owner:current.owner,security:current.security,category:current.category,version:current.version,date:current.date});},[current?.id,current?.owner,current?.security,current?.category,current?.version,current?.date]);
-  function runDiagnosis(d:DocumentRecord){const grade=d.issue==="활용 제외"?"D":d.issue==="텍스트 변환 필요"?"C":d.issue==="이상 없음"?"A":"B";const score={A:96,B:83,C:58,D:29}[grade];patch(d.id,{grade,score,status:grade==="D"?"제외":"완료",migration:grade==="D"?"제외":grade==="C"?"변환 후 이관":grade==="B"?"정비 후 이관":"이관 후보"});log("Diagnosis Assistant",d.id+" 룰 진단: "+grade+" / "+score);setNotice(d.id+" 규칙 판정이 저장되었습니다. 실제 AI 평가가 아닙니다.");}
+  function runDiagnosis(d:DocumentRecord){if(store.patches[DIAG_PREFIX+d.id]){setWorkTab("engine");setNotice("실제 파일 진단은 AI 문서 진단 엔진에서 검토합니다.");return;}const grade=d.issue==="활용 제외"?"D":d.issue==="텍스트 변환 필요"?"C":d.issue==="이상 없음"?"A":"B";const score={A:96,B:83,C:58,D:29}[grade];patch(d.id,{grade,score,status:grade==="D"?"제외":"완료",migration:grade==="D"?"제외":grade==="C"?"변환 후 이관":grade==="B"?"정비 후 이관":"이관 후보"});log("Diagnosis Assistant",d.id+" 룰 진단: "+grade+" / "+score);setNotice(d.id+" 규칙 판정이 저장되었습니다. 실제 AI 평가가 아닙니다.");}
   function saveMeta(){if(!current)return;patch(current.id,edit);log("Knowledge Management",current.id+" 메타데이터·보안등급 수정");setNotice("메타데이터 수정 이력을 저장했습니다.");}
   const shown=filtered.slice(page*12,(page+1)*12);
   return <><DemoTitle title={management?"Knowledge Management":"Data Assessment"} desc={management?"업무 분류·표준 메타데이터·보안등급·지식 오너를 관리합니다.":CHANNELS.length+"개 정보채널의 비정형 문서 인벤토리와 AI 활용 등급을 진단합니다."}><button className="btn" onClick={()=>downloadCsv("시연_문서인벤토리.csv",[["ID","문서명","업무 ID","부서","채널","대분류","중분류","소분류","지식 유형","원천 형식","용량 KB","이관","등급","점수","보안등급","진단상태"],...filtered.map(d=>[d.id,d.title,d.taskId,d.department,d.channel,d.board,d.domain,d.subtype,d.knowledgeType,d.sourceLayout,d.sizeKB,d.migration,d.grade,d.score,d.security,d.status])])}>CSV 내보내기</button></DemoTitle>
@@ -144,7 +149,7 @@ export function DocumentWorkspace({management=false,initialQuery="",extra}:{mana
     <div className="card"><div className="section-title">정보채널별 문서 규모</div><p className="viz-sub">채널을 선택하면 인벤토리의 채널 필터가 적용됩니다.</p><Treemap items={CHANNELS.map((c,i)=>({label:c,value:docs.filter(d=>d.channel===c).length,color:CHART_COLORS[i]}))} onSelect={c=>{setChannel(c);setPage(0);setWorkTab("inventory");window.scrollTo(0,0);}}/></div>
   </div>
 <div className="card" style={{marginTop:16}}><div className="section-title">{management?"관리 방법론 · 지식 생명주기":"채널별 진단 현황"}</div>{management?<div className="workflow">{["생성","확인","승인","게시","개정","폐기"].map(s=><div key={s} className="step"><strong>{s}</strong></div>)}</div>:<StackedColumns rows={CHANNELS.map(c=>({label:c,values:["완료","대기","제외"].map(status=>docs.filter(d=>d.channel===c&&d.status===status).length)}))} series={[{label:"완료",color:"#164C83"},{label:"대기",color:"#76A9D8"},{label:"제외",color:"#D2E4F6"}]} onSelect={c=>{setChannel(c);setPage(0);setWorkTab("inventory");window.scrollTo(0,0);setQuery("");}}/>}</div>
-</>},{id:"inventory",label:"문서 목록",content:<>
+</>},{id:"engine",label:"AI 문서 진단 엔진",content:<DiagnosisEngine docs={docs} patches={store.patches} register={registerDiagnosis} patch={patch} log={log}/>},{id:"inventory",label:"문서 목록",content:<>
 <div className="card"><div className="section-title">{management?"업무 분류 및 메타데이터 인벤토리":"문서 인벤토리 및 진단 결과"}</div><div className="demo-toolbar"><input className="demo-input" aria-label="문서 검색" placeholder="문서명·ID·업무·원문 검색" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/><Select label="부서" value={dept} values={["전체 부서",...DEPARTMENTS]} onChange={v=>{setDept(v);setPage(0);}}/><Select label="채널" value={channel} values={["전체 채널",...CHANNELS]} onChange={v=>{setChannel(v);setPage(0);}}/><Select label={management?"보안등급":"활용등급"} value={filter} values={["전체",...(management?SECURITY:GRADES)]} onChange={v=>{setFilter(v);setPage(0);}}/><Select label="업무 영역" value={domain} values={["전체 업무",...DOMAINS]} onChange={v=>{setDomain(v);setPage(0);}}/><Select label="게시판 대분류" value={board} values={["전체 게시판",...new Set(docs.map(d=>d.board))]} onChange={v=>{setBoard(v);setPage(0);}}/><Select label="원천 형식" value={layout} values={["전체 형식",...new Set(docs.map(d=>d.sourceLayout))]} onChange={v=>{setLayout(v);setPage(0);}}/></div>
   <Table headers={["문서 ID","문서명","부서","채널",management?"분류":"진단 등급",management?"보안등급":"점수","상태"]}>{shown.length?shown.map(d=><tr key={d.id} className={d.id===selected?"demo-selected":""}><td>{d.id}</td><td><button className="demo-link" onClick={()=>{setSelected(d.id);setNotice("");setWorkTab("detail");window.scrollTo(0,0);}}>{d.title}</button><small className="demo-id">{d.board} › {d.domain} › {d.subtype}</small></td><td>{d.department}</td><td>{d.channel}</td><td>{management?d.category:<Badge value={d.grade}/>}</td><td>{management?d.security:d.score+"점"}</td><td><Badge value={d.status}/></td></tr>):<Empty columns={7}/>}</Table><Paging page={page} setPage={setPage} count={filtered.length}/>
   <div className="demo-toolbar"><select className="demo-select" aria-label="등록할 업무" value={newTask} onChange={e=>setNewTask(e.target.value)}>{TASKS.map(t=><option key={t.id} value={t.id}>{t.task}</option>)}</select><button className="btn primary" onClick={()=>{const id=addDocument(newTask);setSelected(id);setQuery(id);setDept("전체 부서");setChannel("전체 채널");setFilter("전체");setDomain("전체 업무");setBoard("전체 게시판");setLayout("전체 형식");setPage(0);setNotice("신규 문서를 생성했습니다.");setWorkTab("detail");window.scrollTo(0,0);}}>+ 문서 등록</button></div></div>

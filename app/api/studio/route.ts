@@ -1,6 +1,8 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createHash, randomBytes, pbkdf2, timingSafeEqual} from "node:crypto";
 import {promisify} from "node:util";
+import {parsePDF,llmConfigured,semanticDiagnosis} from "../../demo-diagnosis-server";
+import {maskSensitive} from "../../demo-diagnosis-data";
 import {validPassword,validId} from "../../demo-auth-data";
 const derive=promisify(pbkdf2);
 const COOKIE="studio_session";
@@ -42,6 +44,17 @@ export async function POST(req:NextRequest){
    const name=String(body.name||"").trim(),role=body.role;
    if(action==="account_create"&&(!name||name.length>100||!["관리자","사용자"].includes(role)))throw new StudioError(400,"이름 및 사용자 역할을 확인하세요.");
    return json(await rpc(action,session,{id,name,role,...await password(pw)}));
+  }
+  if(action==="diagnosis_config"||action==="diagnosis_pdf"||action==="diagnosis_ai"){
+   const a=await rpc("session",session);if(a.mustChange)throw new StudioError(403,messages.forbidden);
+   if(action==="diagnosis_config")return json({llm:llmConfigured()});
+   if(action==="diagnosis_pdf"){
+    if(body.authorized!==true||typeof body.base64!=="string"||body.base64.length>2800000)throw new StudioError(400,"승인된 2MB 이하 PDF만 전송하세요.");
+    try{return json(await parsePDF(Buffer.from(body.base64,"base64")));}catch{throw new StudioError(422,"PDF 텍스트 추출 실패 · 암호, 파일 형식 또는 구조를 확인하세요.");}
+   }
+   if(!llmConfigured()||body.authorized!==true||body.security!=="공개"||typeof body.text!=="string"||!body.text.trim()||body.text.length>12000)throw new StudioError(400,"승인 모델 설정, 공개 자료, 전송 동의 및 분석 범위를 확인하세요.");
+   const masked=maskSensitive(body.text);if(masked.count)throw new StudioError(400,"민감정보 후보를 먼저 제거하고 재검토하세요.");
+   try{return json(await semanticDiagnosis(body.text));}catch{throw new StudioError(502,"AI 진단 요청을 완료하지 못했습니다.");}
   }
   if(action==="workspace_save"){
    if(!Number.isInteger(body.version)||!body.data||typeof body.data!=="object"||Array.isArray(body.data)||!body.data.patches||!Array.isArray(body.data.added)||!Array.isArray(body.data.runs)||!body.data.settings)throw new StudioError(400,messages.invalid_data);

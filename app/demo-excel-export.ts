@@ -1,3 +1,4 @@
+import {DIAG_PREFIX,diagnosisSheets,type DiagnosisRecord} from "./demo-diagnosis-data";
 import {PACKAGE_PREFIX,packageSheets,packageGate,type ManualPackage,type SourceDoc} from "./demo-manual-package-data";
 import JSZip from "jszip";
 import {goldReport, inheritedSecurity} from "./demo-ops-data";
@@ -33,6 +34,7 @@ export function resultSheets(sources:Sources,patches:Batch,poc:Row[],runs:Row[])
  result.push({name:"보안 상속 검토",headers:["정책 ID","원천 ID","상속 등급","이용 대상","승인 상태"],rows:(sources.securityPolicy??[]).map(r=>[value(r.id),value(r.sourceIds),inheritedSecurity(String(r.sourceIds??"").split(",").map(x=>x.trim()).filter(Boolean),sources.docs),value(r.audience),value(r.status)])});
  const packages=Object.entries(patches).filter(([key,v])=>key.startsWith(PACKAGE_PREFIX)&&v.data).map(([key,v])=>{const p=v.data as ManualPackage;return packageSheets(key.slice(PACKAGE_PREFIX.length),{...p,approved:packageGate(p,sources.docs as SourceDoc[]).ready?p.approved:""});});
  if(packages.length)packages[0].forEach((sheet,i)=>result.push({...sheet,rows:packages.flatMap(group=>group[i].rows)}));
+ const diagnosisRecords=Object.entries(patches).filter(([k,v])=>k.startsWith(DIAG_PREFIX)&&v.record).map(([,v])=>v.record as DiagnosisRecord);if(diagnosisRecords.length)result.push(...diagnosisSheets(diagnosisRecords));
  result.push({name:"실행 이력",headers:["시각","업무","결과"],rows:runs.map(r=>row(r,["time","agent","result"]))});return result;
 }
 export async function buildResultXlsx(sheets:ResultSheet[],base:ArrayBuffer,isTemplate=false):Promise<Blob>{

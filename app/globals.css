@@ -329,3 +329,11 @@
 .manual-package input[type=file]{max-width:230px;font-size:12px}
 .manual-package .grid.two>*{min-width:0}
 @media(max-width:1000px){.manual-package .grid.two{grid-template-columns:1fr}}
+
+/* Document diagnosis workflow — secondary tabs stay in their panel. */
+.diagnosis-engine .workspace-tabbar{position:static;z-index:auto}
+.diagnosis-engine .adv-table td{overflow-wrap:anywhere}
+.diagnosis-engine .actions{flex-wrap:wrap}
+.diagnosis-engine .adv-field{margin-bottom:10px}
+.diagnosis-engine .grid.two>*{min-width:0}
+@media(max-width:1000px){.diagnosis-engine .grid.two{grid-template-columns:1fr}}
