@@ -209,3 +209,26 @@
 .adv-code pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .adv-positive{color:#176aaf;font-weight:700}
 @media(max-width:760px){.adv-form,.adv-two,.adv-flow{grid-template-columns:1fr}.adv-table{max-width:100%}}
+
+/* Project execution controls */
+.delivery-panel textarea{width:100%;box-sizing:border-box;border:1px solid #c7d6e8;background:#fff;border-radius:7px;padding:9px 10px;font:inherit;font-size:13px;color:#183b63;resize:vertical;min-height:66px}
+.delivery-panel textarea:focus{outline:2px solid #82b5ec;outline-offset:1px}
+.delivery-panel .adv-table td input+input{margin-top:5px}
+.delivery-panel .adv-table td textarea{min-width:135px}
+.delivery-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
+.delivery-metrics>div,.delivery-metrics>button{border:1px solid #cfe0f1;background:#f7faff;border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px;color:#284667;text-align:left;font:inherit}
+.delivery-metrics strong{font-size:25px;font-weight:700;color:#245aa5;line-height:1.25}
+.delivery-metrics .delivery-small{font-size:17px;overflow-wrap:anywhere}
+.delivery-metrics span,.delivery-metrics small{font-size:13px}
+.delivery-actions>button{cursor:pointer}
+.delivery-actions>button:hover{background:#e7f1fc;border-color:#76a9d8}
+.delivery-gantt{display:grid;grid-template-columns:180px minmax(320px,1fr);gap:5px;overflow-x:auto;font-size:13px;align-items:center}
+.delivery-gantt-row{display:contents}
+.delivery-gantt-row>span{padding:5px 0;line-height:1.4}
+.delivery-weeks{display:grid;grid-template-columns:repeat(16,minmax(16px,1fr));gap:2px;text-align:center;align-items:center}
+.delivery-weeks span{font-size:11px;padding:5px 0}
+.delivery-weeks i{height:20px;background:#f2f6fa;border-radius:2px}
+.delivery-weeks i.planned{background:#c2d9f1}
+.delivery-weeks i.forecast{background:#276eb8}
+.delivery-weeks .current{outline:1px solid #356da5}
+@media(max-width:760px){.delivery-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-metrics strong{font-size:21px}}

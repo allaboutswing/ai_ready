@@ -48,7 +48,7 @@ export function EnhancedQuality(p:Data){
  const sourceIds=(p.patches["ADV-LINE-"+m.id]?.sourceIds as string[]|undefined)||[m.sourceId];
  const available=sourceIds.length>0&&sourceIds.every(id=>p.docs.some(d=>d.id===id));
  const result=qualityGate(q.counts,q.errors,available);
- const change=(x:Partial<typeof q>)=>{p.patch(key,{...x,decision:"미검증"});if(q.decision==="시연 승인")p.patch(m.id,{status:"검토",note:"검증 입력 변경 · 재검토 필요"});};
+ const change=(x:Partial<typeof q>)=>{p.patch(key,{...x,decision:"미검증"});if(q.decision==="시연 승인"){p.patch(m.id,{status:"검토",note:"검증 입력 변경 · 재검토 필요"});p.patch("DEL-APPROVAL-"+m.id,{steps:Array.from({length:6},()=>({status:"대기",reviewer:"",note:""}))});}};
  return <><Tabs items={["매뉴얼 품질 검증","정비 전후 검증"]} value={tab} onChange={setTab}/>{tab==="매뉴얼 품질 검증"?<Panel title="품질 검증 체크리스트" desc="시연용 점검 건수를 직접 입력하세요. 목표치는 고객 협의용 제안 기준이며 계약 보장 수치가 아닙니다. 중대한 기준 오류는 0건이어야 합니다.">
  <Field label="검증 매뉴얼"><select value={m.id} onChange={e=>setId(e.target.value)}>{p.manuals.map(x=><option value={x.id} key={x.id}>{x.id} · {x.title}</option>)}</select></Field>
  <div className="adv-table"><table><thead><tr><th>평가 지표 / 산식</th><th>충족 건수</th><th>전체 건수</th><th>측정값</th><th>목표</th><th>판정</th></tr></thead><tbody>{result.rows.map((r,i)=><tr key={r.label}><td><b>{r.label}</b><small>{r.formula}</small></td>{(["pass","total"] as const).map(field=><td key={field}><input aria-label={r.label+" "+field} type="number" min="0" value={q.counts[i][field]} onChange={e=>change({counts:q.counts.map((c,j)=>j===i?{...c,[field]:num(e.target.value)}:c)})}/></td>)}<td>{pct(r.value)}</td><td>{r.target}%</td><td><span className={"badge "+(r.passed?"green":"amber")}>{r.passed?"충족":"보완"}</span></td></tr>)}</tbody></table></div>

@@ -32,3 +32,6 @@ node --experimental-strip-types tests/demo-data.test.mjs
 - Project Control / Settings: two-week checklist, issue ownership and decision tracking, and an editable access-policy design.
 - All workbench changes persist in the existing browser workspace and can be exported. No real customer data, automated legal approval, server authorization, external parser execution, or live LLM evaluation is implied.
 - Run `node --test tests/*.test.mjs` for fixture and metric tests.
+
+### Project delivery workbench
+The additional delivery panels retain the existing browser storage and fixture counts. They include editable example methodology assets (not verified historical engagement assets), an as-is gap register, channel/KMS integration design, scoped work definition and focus-group agreement, review time tracking, exact-text reconciliation with human review, a dependency-driven 16-week forecast, sequential simulated approval, PoC common-plan/evaluator eligibility, and expansion/handover planning. No actual customer connectivity, external LLM semantic comparison, identity validation, or live authorization is implied.

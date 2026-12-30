@@ -1,4 +1,5 @@
 "use client";
+import {AssetLibrary,ReconcilePanel} from "./demo-delivery";
 import {DualManual} from "./demo-enhanced";
 import { useEffect, useState } from "react";
 import {Search,Settings as SettingsIcon,History} from "lucide-react";
@@ -279,7 +280,7 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 
 
 function ManualWorkbench(){
-  const {manuals,patch,log}=useDemo();
+  const {manuals,patch,log,store}=useDemo();
   const defaultPrompt={
     role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용해 현업 검토용 초안을 작성해.",
     input:demoSource(TASKS[0].id).input,
@@ -309,6 +310,7 @@ function ManualWorkbench(){
     const title=TASKS.find(t=>t.id===taskId)?.task||"업무";
     const draft=makeDemoDraft(prompt.input,title);
     setPromptResult(draft);setVersion(v=>"v"+(Number(v.replace("v",""))+0.1).toFixed(1));
+    patch("DEL-RECON-"+manualId,{confirmed:false});patch("DEL-APPROVAL-"+manualId,{steps:Array.from({length:6},()=>({status:"대기",reviewer:"",note:""}))});patch("ADV-QUALITY-"+manualId,{decision:"미검증"});
     patch(manualId,{status:"검토",score:86,note:"룰 기반 초안 생성 · 현업 확인 필요"});
     log("Manual Draft Assistant",manualId+" 초안 생성 · 상충 후보 "+draft.conflicts.length+"건");
     setNotice("시연용 초안이 브라우저에 저장되었고 포트폴리오 상태를 검토로 변경했습니다.");
@@ -400,6 +402,8 @@ function ManualWorkbench(){
     </div>
 
     <KnowledgeStructureExample onLoad={(tid)=>{chooseTask(tid);window.scrollTo({top:0,behavior:"smooth"});}}/>
+    <AssetLibrary patches={store.patches} patch={patch} log={log} manualOnly onUsePrompt={text=>{updatePrompt("task",text);window.scrollTo({top:0,behavior:"smooth"});}}/>
+    {restored&&<ReconcilePanel patches={store.patches} patch={patch} log={log} manualId={manualId} draft={promptResult} version={version}/>}
     <DualManual draft={promptResult} taskId={taskId} manualId={manualId} version={version}/>
     <ManualPortfolio onSelect={(tid,mid)=>{chooseTask(tid,mid);window.scrollTo({top:0,behavior:"smooth"});}}/>
   </>;
