@@ -9,7 +9,7 @@ import {Search,Settings as SettingsIcon,History,ArrowLeft,ArrowRight,Menu,X} fro
 import { DemoProvider, useDemo, ExcelWorkspace, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile, readDemoStorage } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
-import {NAV_GROUPS,WORK_STAGES,workNavigation} from "./demo-workflow";
+import {NAV_GROUPS,WORK_STAGES,workNavigation,pageLabel} from "./demo-workflow";
 
 function WorkGuide({page,navigate}:{page:string;navigate:(p:string)=>void}){
   const flow=workNavigation(page);
@@ -17,7 +17,7 @@ function WorkGuide({page,navigate}:{page:string;navigate:(p:string)=>void}){
   const {stage,stageIndex,previous,next}=flow;
   return <section className="work-guide" aria-label="업무 진행 순서">
     <div className="work-guide-copy"><div className="work-guide-stage">업무 흐름 · {String(stageIndex+1).padStart(2,"0")} / {WORK_STAGES.length}</div><strong>{stage.title}</strong><p>{stage.guide}</p><small>완료 확인: {stage.done}</small></div>
-    <div className="work-guide-actions"><button type="button" className="btn" onClick={()=>navigate(previous||"Dashboard")}><ArrowLeft size={15}/> {previous?"이전 업무":"대시보드"}{previous&&<small>{previous}</small>}</button><button type="button" className="btn primary" onClick={()=>navigate(next||"Project Control")}>{next?"다음 업무":"최종 이관 확인"} <ArrowRight size={15}/>{<small>{next||"Project Control"}</small>}</button></div>
+    <div className="work-guide-actions"><button type="button" className="btn" onClick={()=>navigate(previous||"Dashboard")}><ArrowLeft size={15}/> {previous?"이전 업무":"대시보드"}{previous&&<small>{pageLabel(previous)}</small>}</button><button type="button" className="btn primary" onClick={()=>navigate(next||"Project Control")}>{next?"다음 업무":"최종 이관 확인"} <ArrowRight size={15}/>{<small>{pageLabel(next||"Project Control")}</small>}</button></div>
   </section>;
 }
 
@@ -31,7 +31,7 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
       <button type="button" className="brand brand-home" aria-label="CJ AI-Ready Studio 홈으로 이동" title="홈으로 이동" onClick={()=>{navigate("Dashboard");window.scrollTo({top:0,behavior:"auto"});}}><span className="brand-mark" aria-hidden="true">AI</span><span>CJ AI-Ready Studio</span></button>
       <nav aria-label="업무 메뉴">{NAV_GROUPS.map(group=><div className="work-nav-group" key={group.label}>
         <div className="nav-group">{group.label}</div>
-        {group.items.map(([label,description])=><button type="button" key={label} className={"nav work-nav "+(page===label?"active":"")} aria-current={page===label?"page":undefined} onClick={()=>navigate(label)}><span className="dot"/><span className="work-nav-copy"><span>{label==="Account Management"&&!isAdmin?"My Account":label}</span><small>{label==="Account Management"&&!isAdmin?"내 비밀번호 변경":description}</small></span></button>)}
+        {group.items.map(([label,description])=><button type="button" key={label} className={"nav work-nav "+(page===label?"active":"")} aria-current={page===label?"page":undefined} onClick={()=>navigate(label)}><span className="dot"/><span className="work-nav-copy"><span>{pageLabel(label,isAdmin)}</span><small>{label==="Account Management"&&!isAdmin?"내 비밀번호 변경":description}</small></span></button>)}
       </div>)}</nav>
     </aside>
     {menuOpen&&<button type="button" className="work-menu-backdrop" aria-label="메뉴 닫기" onClick={()=>setMenuOpen(false)}/>}
@@ -49,7 +49,7 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
 }
 
 function Title({name,desc}:{name:string,desc:string}) {
-  return <div className="page-title"><div><div className="eyebrow">Mirae Asset Securities</div><h1>{name}</h1><div className="sub">{desc}</div></div></div>
+  return <div className="page-title"><div><div className="eyebrow">미래에셋증권</div><h1>{pageLabel(name)}</h1><div className="sub">{desc}</div></div></div>
 }
 
 type OntologyHistoryItem = {
@@ -142,10 +142,10 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
     const item:OntologyHistoryItem={id:"demo-"+Date.now(),createdAt:new Date().toISOString(),text,model:"규칙 기반 시연",result:next,title:next.workSummary.task};
     setResult(next);setHistory(prev=>[item,...prev].slice(0,20));setError("");log("Ontology Builder",next.workSummary.task+" · Entity "+next.entities.length+", Relation "+next.relations.length+" 관계 후보");
   }
-  return <><Title name="Ontology Design" desc="메타데이터·분류체계 기반의 Ontology 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
+  return <><Title name="Ontology Design" desc="메타데이터·분류체계 기반의 온톨로지 설계를 지원하고 후속 구축 확장 가능성을 검증합니다."/><div className="demo-note">후속 사업 확장 검증 기능 · 현재 사업의 계약상 Ontology 시스템 구축 범위와 구분</div>
     <div className="ontology-layout">
       <div className="card history-panel">
-        <div className="section-title">최근 Ontology 분석</div>
+        <div className="section-title">최근 온톨로지 분석</div>
         <div className="section-sub">이력 · 브라우저에 최근 20건 저장</div>
         <input className="history-search" placeholder="업무명·원문 검색..." value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/>
         {history.filter(item=>{
@@ -155,52 +155,52 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
         }).sort((a,b)=>Number(Boolean(b.favorite))-Number(Boolean(a.favorite))).map(item=><div className="history-item" key={item.id}>
           <div className="history-tools">
             <button className={"star-btn "+(item.favorite?"active":"")} onClick={()=>updateHistory(item,{favorite:!item.favorite})}>{item.favorite?"★":"☆"}</button>
-            <button className="mini-btn" onClick={()=>{const next=prompt("분석명 변경",item.title||item.result.workSummary.task||"Ontology 분석");if(next) updateHistory(item,{title:next});}}>이름변경</button>
-            <button className="mini-btn" onClick={()=>goGraph(item.result)}>Graph</button>
+            <button className="mini-btn" onClick={()=>{const next=prompt("분석명 변경",item.title||item.result.workSummary.task||"온톨로지 분석");if(next) updateHistory(item,{title:next});}}>이름변경</button>
+            <button className="mini-btn" onClick={()=>goGraph(item.result)}>그래프</button>
           </div>
           <button className="history-main" onClick={()=>{setText(item.text);setResult(item.result);setTaskId(TASKS.find(t=>t.task===item.result.workSummary.task)?.id||TASKS[0].id);setSourceName(item.result.entities.find(e=>e.type==="Document")?.id||"문서");setError("");}}>
-            <div className="history-title">{item.title||item.result.workSummary.task||item.result.workSummary.process||"Ontology 분석"}</div>
+            <div className="history-title">{item.title||item.result.workSummary.task||item.result.workSummary.process||"온톨로지 분석"}</div>
             <div className="history-meta">{new Date(item.createdAt).toLocaleString("ko-KR")} · {item.model}</div>
             <div className="history-preview">{item.text.length>70?item.text.slice(0,70)+"…":item.text}</div>
-            <div className="history-stats">Entity {item.result.entities.length} · Relation {item.result.relations.length}</div>
+            <div className="history-stats">개체 {item.result.entities.length} · 관계 {item.result.relations.length}</div>
           </button>
           <button className="history-delete" onClick={()=>setHistory(prev=>prev.filter(h=>h.id!==item.id))}>삭제</button>
         </div>)}
       </div>
       <div>
       <div className="grid two">
-      <div className="card"><div className="section-title">Source Knowledge</div><div className="section-sub">업무 원문에서 사전 구성된 관계 후보를 생성합니다. 실제 LLM 호출 또는 SHACL 엔진 실행이 아닙니다.</div>
+      <div className="card"><div className="section-title">원천 지식</div><div className="section-sub">업무 원문에서 사전 구성된 관계 후보를 생성합니다. 실제 LLM 호출 또는 SHACL 엔진 실행이 아닙니다.</div>
         <div className="demo-toolbar"><select className="demo-select" aria-label="업무 원문" value={taskId} onChange={e=>chooseTask(e.target.value)}>{TASKS.map(t=><option key={t.id} value={t.id}>{t.task}</option>)}</select></div>
-        <div className="security-note">원문과 이력은 이 브라우저에 저장됩니다. OpenAI 및 Supabase에 연결하지 않습니다.</div>
+        <div className="security-note">원문과 편집 이력은 서버 저장 시 중앙 워크스페이스에 공유됩니다. 외부 LLM 호출은 하지 않습니다.</div>
         <div className="upload-row"><span>근거 문서: {sourceName}</span></div>
         <textarea className="ontology-input" aria-label="원문" readOnly value={text}/>
         {error&&<div className="api-error">{error}</div>}
-        <div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={analyze}>Ontology 생성 및 저장</button><button className="btn" onClick={()=>{chooseTask(TASKS[0].id);setResult(initialResult);}}>기본 예시 복원</button></div>
+        <div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={analyze}>온톨로지 생성 및 저장</button><button className="btn" onClick={()=>{chooseTask(TASKS[0].id);setResult(initialResult);}}>기본 예시 복원</button></div>
       </div>
-      <div className="card"><div className="section-title">Validation Summary</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"룰 검증 PASS":"룰 검토 필요"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"PASS":"REVIEW"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
+      <div className="card"><div className="section-title">검증 결과</div>{result?<><div className={"ontology-pass "+(result.validation.conforms?"ok":"bad")}>{result.validation.conforms?"규칙 검증 통과":"규칙 검토 필요"}</div>{result.validation.checks.map(c=><div className="metric" key={c.rule}><span>{c.rule}</span><span className={c.pass?"status-pass":"status-review"}>{c.pass?"통과":"검토 필요"}</span></div>)}</>:<div className="empty-state">후보 생성 후 검증 결과가 표시됩니다.</div>}</div>
     </div>
     {result&&<>
       <div className="card" style={{marginTop:16}}>
-        <div className="section-title">Work Knowledge Structure</div><div className="section-sub">업무계층·목적·Trigger·절차·조건·예외·입출력·핵심값을 구조화했습니다.</div>
+        <div className="section-title">업무 지식 구조</div><div className="section-sub">업무계층·목적·시작 조건·절차·조건·예외·입출력·핵심값을 구조화했습니다.</div>
         <div className="summary-grid">
-          {[["Business",result.workSummary.business],["SubBusiness",result.workSummary.subBusiness],["Process",result.workSummary.process],["Task",result.workSummary.task],["Purpose",result.workSummary.purpose],["Trigger",result.workSummary.trigger],["Responsible Org",result.workSummary.responsibleOrg],["Approver",result.workSummary.approver]].map(([k,v])=><div className="summary-item" key={k}><label>{k}</label><b>{v||"미확인"}</b></div>)}
+          {[["업무영역",result.workSummary.business],["세부업무",result.workSummary.subBusiness],["프로세스",result.workSummary.process],["업무",result.workSummary.task],["목적",result.workSummary.purpose],["시작 조건",result.workSummary.trigger],["담당조직",result.workSummary.responsibleOrg],["승인권자",result.workSummary.approver]].map(([k,v])=><div className="summary-item" key={k}><label>{k}</label><b>{v||"미확인"}</b></div>)}
         </div>
         <div className="detail-grid">
-          <div><h4>Procedure</h4>{result.workSummary.procedure.length?result.workSummary.procedure.map((v,i)=><div className="detail-row" key={i}>{i+1}. {v}</div>):<div className="detail-row">미확인</div>}</div>
-          <div><h4>Conditions / Exceptions</h4>{[...result.workSummary.conditions.map(v=>"조건 · "+v),...result.workSummary.exceptions.map(v=>"예외 · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
-          <div><h4>Inputs / Outputs / Critical</h4>{[...result.workSummary.inputs.map(v=>"Input · "+v),...result.workSummary.outputs.map(v=>"Output · "+v),...result.workSummary.criticalValues.map(v=>"Critical · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
+          <div><h4>처리 절차</h4>{result.workSummary.procedure.length?result.workSummary.procedure.map((v,i)=><div className="detail-row" key={i}>{i+1}. {v}</div>):<div className="detail-row">미확인</div>}</div>
+          <div><h4>조건 및 예외</h4>{[...result.workSummary.conditions.map(v=>"조건 · "+v),...result.workSummary.exceptions.map(v=>"예외 · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
+          <div><h4>입력·출력·핵심 기준값</h4>{[...result.workSummary.inputs.map(v=>"입력 · "+v),...result.workSummary.outputs.map(v=>"출력 · "+v),...result.workSummary.criticalValues.map(v=>"핵심 기준 · "+v)].map((v,i)=><div className="detail-row" key={i}>{v}</div>)}</div>
         </div>
       </div>
       <div className="grid two" style={{marginTop:16}}>
-        <div className="card"><div className="section-title">Detailed Ontology Candidates</div><div className="section-sub">각 Entity/Relation에 근거문장과 신뢰도를 포함합니다.</div>
+        <div className="card"><div className="section-title">온톨로지 후보 상세</div><div className="section-sub">각 개체·관계에 근거문장과 신뢰도를 포함합니다.</div>
           <div className="ontology-cards">{result.entities.map(e=><div className="ontology-card" key={e.id}><div className="ontology-card-head"><span className="entity-chip"><b>{e.type}</b>{e.name}</span><span className="confidence">{Math.round(e.confidence*100)}%</span></div><p>{e.description}</p><small>근거: {e.evidence||"없음"}</small></div>)}</div>
         </div>
-        <div className="card"><div className="section-title">Relations & Attributes</div>
+        <div className="card"><div className="section-title">관계 및 속성</div>
           {result.relations.map((r,i)=><div className="relation-card" key={"r"+i}><div><b>{r.subject}</b> <span>→ {r.predicate} →</span> <b>{r.object}</b></div><p>{r.rationale}</p><small>근거: {r.evidence} · 신뢰도 {Math.round(r.confidence*100)}%</small></div>)}
           {result.attributes.map((a,i)=><div className="relation-card" key={"a"+i}><div><b>{a.subject}</b> <span>→ {a.predicate}</span></div><p>{a.value} → <b>{a.normalizedValue}</b> {a.unit}</p><small>근거: {a.evidence} · 신뢰도 {Math.round(a.confidence*100)}%</small></div>)}
         </div>
       </div>
-      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle Preview</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>Knowledge Graph 보기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.ttl",result.turtle)}>Turtle 내보내기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.json",JSON.stringify(result,null,2),"application/json")}>JSON 내보내기</button></div></div>
+      <div className="card" style={{marginTop:16}}><div className="section-title">Turtle 미리보기</div><pre className="code-block">{result.turtle}</pre><div className="actions" style={{marginTop:12}}><button className="btn primary" onClick={()=>goGraph(result)}>지식 그래프 보기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.ttl",result.turtle)}>Turtle 내보내기</button><button className="btn" onClick={()=>downloadFile("시연_ontology.json",JSON.stringify(result,null,2),"application/json")}>JSON 내보내기</button></div></div>
     </>}
       </div>
     </div>
@@ -210,7 +210,7 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
 function KnowledgeGraph({data}:{data:OntologyResult|null}){
   const [selectedId,setSelectedId]=useState<string|null>(null);
   if(!data){
-    return <><Title name="Knowledge Graph" desc="Ontology Studio에서 생성한 결과를 관계 그래프로 탐색합니다."/><div className="card placeholder"><div><span className="badge blue">ONTOLOGY REQUIRED</span><h2>먼저 Ontology Studio에서 지식을 생성해 주세요.</h2><p>생성된 Entity·Relation·Attribute가 이 화면의 Knowledge Graph에 동적으로 반영됩니다.</p></div></div></>;
+    return <><Title name="Knowledge Graph" desc="온톨로지 설계에서 생성한 결과를 관계 그래프로 탐색합니다."/><div className="card placeholder"><div><span className="badge blue">온톨로지 생성 필요</span><h2>먼저 온톨로지 설계에서 지식을 생성해 주세요.</h2><p>생성된 개체·관계·속성가 이 화면의 지식 그래프에 동적으로 반영됩니다.</p></div></div></>;
   }
 
   const typeLabel:Record<string,string>={
@@ -231,9 +231,9 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
     return {left:50+34*Math.cos(angle),top:48+34*Math.sin(angle)};
   });
 
-  return <><Title name="Knowledge Graph" desc="업무 원문에 연결된 Entity·Relation 후보를 관계 그래프로 시각화합니다."/>
+  return <><Title name="Knowledge Graph" desc="업무 원문에 연결된 개체·관계 후보를 관계 그래프로 시각화합니다."/>
     <div className="card" style={{marginBottom:16}}>
-      <div className="section-title">업무 지식 요약 <span className="badge blue">Entity {data.entities.length} · Relation {data.relations.length}</span></div>
+      <div className="section-title">업무 지식 요약 <span className="badge blue">개체 {data.entities.length} · 관계 {data.relations.length}</span></div>
       <div className="summary-grid">
         {[["업무영역",data.workSummary.business],["세부업무",data.workSummary.subBusiness],["프로세스",data.workSummary.process],["업무",data.workSummary.task],["담당조직",data.workSummary.responsibleOrg],["승인권자",data.workSummary.approver]].map(([k,v])=><div className="summary-item" key={k}><label>{k}</label><b>{v||"미확인"}</b></div>)}
       </div>
@@ -315,12 +315,12 @@ function ManualWorkbench(){
     log("Manual Draft Assistant",manualId+" 초안 생성 · 상충 후보 "+draft.conflicts.length+"건");
     setNotice("시연용 초안이 브라우저에 저장되었고 포트폴리오 상태를 검토로 변경했습니다.");
   }
-  return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → Prompt 설계 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 업무매뉴얼을 표준화합니다."/>
+  return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → 프롬프트 설계 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 업무매뉴얼을 표준화합니다."/>
     <div className="execution-flow six">{["DEFINE","COLLECT","PROMPT","DRAFT","REVIEW","QUALITY"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div>
 
     <div className="card prompt-designer">
       <div className="prompt-head">
-        <div><div className="section-title">Manual Draft Prompt Designer</div><div className="section-sub">5구획 템플릿을 고정해 모델이 바뀌어도 같은 방식으로 초안을 생성합니다.</div></div>
+        <div><div className="section-title">업무매뉴얼 초안 프롬프트 설계</div><div className="section-sub">5구획 템플릿을 고정해 모델이 바뀌어도 같은 방식으로 초안을 생성합니다.</div></div>
         <div className="actions">
           <button className="btn" onClick={()=>chooseTask(TASKS[0].id)}>기본 예시</button>
           <button className="btn" onClick={()=>{setTaskId(TASKS[0].id);setManualId(manuals[0].id);setPrompt(conflictPrompt);setPromptResult(makeDemoDraft(conflictPrompt.input,TASKS[0].task));setNotice("상충 사례를 불러왔습니다.");}}>상충 비교 예시</button>
@@ -345,7 +345,7 @@ function ManualWorkbench(){
           <select className="demo-select" aria-label="매뉴얼 업무 선택" value={taskId} onChange={e=>chooseTask(e.target.value)}>{TASKS.map(t=><option key={t.id} value={t.id}>{t.task}</option>)}</select>
           <div className="section-sub" style={{marginTop:10}}>실행 방식: 원문 규칙 추출 · 외부 API 사용 안 함. 5구획 프롬프트를 편집·저장할 수 있으나, 실제 LLM의 자연어 지시 수행을 재현하지는 않습니다.</div>
           <div className="prompt-policy">
-            <b>Prompt Guardrails</b>
+            <b>프롬프트 준수 원칙</b>
             <span>✓ 원문 밖 내용 생성 금지</span>
             <span>✓ 금액·비율·기한·승인권자 원문 보존</span>
             <span>✓ 상충 값 모두 병기</span>
@@ -359,7 +359,7 @@ function ManualWorkbench(){
     </div>
 
     {promptResult&&<div className="card prompt-result">
-      <div className="prompt-head"><div><div className="section-title">Manual Draft Result</div><div className="section-sub">규칙으로 추출한 검토 전 초안입니다. 실제 AI 결과가 아닙니다.</div></div><span className="badge amber">현업 검토 필요</span></div>
+      <div className="prompt-head"><div><div className="section-title">업무매뉴얼 초안 결과</div><div className="section-sub">규칙으로 추출한 검토 전 초안입니다. 실제 AI 결과가 아닙니다.</div></div><span className="badge amber">현업 검토 필요</span></div>
       <div className="grid two">
         <div>
           <h3>{promptResult.manual?.title||"표준 업무매뉴얼 초안"}</h3>
@@ -376,7 +376,7 @@ function ManualWorkbench(){
           <div className="section-title">상충 항목</div>
           {(promptResult.conflicts||[]).length===0?<div className="demo-note">탐지된 상충 없음</div>:(promptResult.conflicts||[]).map((x:any,i:number)=><div className="conflict-item" key={i}><b>{x.topic}</b><span>{(x.values||[]).join(" ↔ ")}</span><small>{x.reason}</small></div>)}
           <div className="section-title" style={{marginTop:16}}>현업 확인 필요</div>
-          {(promptResult.reviewItems||[]).length===0?<div className="demo-note">확인 필요 항목 없음</div>:(promptResult.reviewItems||[]).map((x:any,i:number)=><div className="review-item-mini" key={i}><span className={"badge "+(x.priority==="HIGH"?"red":x.priority==="MEDIUM"?"amber":"blue")}>{x.priority}</span><div><b>{x.item}</b><small>{x.reason}</small></div></div>)}
+          {(promptResult.reviewItems||[]).length===0?<div className="demo-note">확인 필요 항목 없음</div>:(promptResult.reviewItems||[]).map((x:any,i:number)=><div className="review-item-mini" key={i}><span className={"badge "+(x.priority==="HIGH"?"red":x.priority==="MEDIUM"?"amber":"blue")}>{x.priority==="HIGH"?"높음":x.priority==="MEDIUM"?"보통":x.priority==="LOW"?"낮음":x.priority}</span><div><b>{x.item}</b><small>{x.reason}</small></div></div>)}
         </div>
       </div>
       <div className="section-title" style={{marginTop:16}}>근거 연결</div>

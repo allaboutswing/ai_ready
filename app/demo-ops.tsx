@@ -9,7 +9,7 @@ const str=(v:unknown)=>String(v??"");
 const definitions:Record<OpsKind,{title:string;desc:string;columns:string[]}>={
  lineage:{title:"지식 항목 및 원문 매핑",desc:"개별 판단 기준마다 원천·조항·매뉴얼을 연결합니다. 동일 매뉴얼에 여러 지식 항목을 등록할 수 있습니다.",columns:["manualId","sourceIds","location","rule","disposition"]},
  laws:{title:"법령·내규 변경관리",desc:"전문부서가 입력한 개정 정보를 기반으로 영향받는 지식과 매뉴얼을 찾고 검토 요청을 생성합니다. 법령 API 자동 수집은 하지 않습니다.",columns:["clause","version","effective","owner"]},
- reviews:{title:"My Work · 현업 검토 관리",desc:"확인 질문과 근거를 제공하고 승인·수정 요청·보류를 기록합니다. 변경 전후 및 담당자·부서장·협의체 조정 이력을 남깁니다.",columns:["manualId","owner","due","level","question"]},
+ reviews:{title:"나의 업무 · 현업 검토 관리",desc:"확인 질문과 근거를 제공하고 승인·수정 요청·보류를 기록합니다. 변경 전후 및 담당자·부서장·협의체 조정 이력을 남깁니다.",columns:["manualId","owner","due","level","question"]},
  gold:{title:"골든셋 및 정비 전후 평가",desc:"작성용과 검증용을 분리하고 입력한 정답 근거·순위·채점 결과를 계산합니다. 검색이나 LLM 호출은 실행하지 않습니다.",columns:["question","dataset","frequency","beforeAnswer","afterAnswer"]},
  terms:{title:"표준 용어 및 동의어 사전",desc:"현업 용어, 약어와 표준 용어를 관리합니다. 같은 표준 용어에 동의어를 등록할 수 있습니다.",columns:["standard","aliases","owner"]},
  parsing:{title:"전처리 결과 비교 · 수동 보정",desc:"원문과 추출 결과를 직접 입력하여 표·이미지·문단의 누락과 구조 보정 이력을 관리합니다. 자동 파싱 엔진은 연결하지 않습니다.",columns:["sourceId","strategy","owner","note"]},

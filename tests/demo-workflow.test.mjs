@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {NAV_GROUPS,WORK_STAGES,WORK_PAGES,workNavigation,workflowMetrics} from "../app/demo-workflow.ts";
+import {NAV_GROUPS,WORK_STAGES,WORK_PAGES,workNavigation,workflowMetrics,PAGE_LABELS,pageLabel,activityLabel} from "../app/demo-workflow.ts";
 const menu=NAV_GROUPS.flatMap(g=>g.items.map(([page])=>page));
 assert.equal(menu.length,16);
 assert.equal(new Set(menu).size,16);
@@ -27,3 +27,14 @@ s.patches["STUDIO-GRAPH"]={result:{}};
 assert.equal(workflowMetrics(s).ai.label,"온톨로지·그래프 기록 있음");
 s.docs=[];assert.equal(workflowMetrics(s).diagnose.value,null);
 console.log("Workflow navigation and record-derived metrics passed");
+
+// Presentation labels never replace stable navigation or persisted activity IDs.
+assert.deepEqual(Object.keys(PAGE_LABELS).sort(),[...menu].sort());
+assert.equal(new Set(Object.values(PAGE_LABELS)).size,16);
+assert.ok(menu.every(id=>/[가-힣]/.test(pageLabel(id))));
+assert.equal(pageLabel("Account Management",false),"내 계정");
+assert.equal(pageLabel("Account Management",true),"사용자 관리");
+assert.equal(pageLabel("PoC Lab"),"PoC 비교평가");
+assert.equal(activityLabel("Manual Draft Assistant"),"매뉴얼 작성 에이전트");
+assert.equal(activityLabel("Quality Gate"),"품질검증·승인");
+assert.equal(activityLabel("unknown"),"unknown");
