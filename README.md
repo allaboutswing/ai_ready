@@ -46,3 +46,11 @@ The new account gate uses browser-only accounts and session storage. The initial
 Knowledge operations add multi-select pension classification, individual knowledge/source/statement mapping, manually entered legal change impact and linked review creation, terminology, weekly review and escalation, paired golden-set scoring with authoring/validation leakage detection, parsing result correction and security-inheritance policy checks. New register rows and changes persist locally; related manual quality/approval status is reset for edits. Some existing prototype functions remain rule-based rather than executing actual LLM, external law API, parsing or permission-filtered search.
 
 Excel Center now builds a 20-sheet input workbook on download (plus writing guide), dynamically from current records; the seven new registers permit validated new IDs and updates. Select valid references from the current target CSV and retain headers on row 5. The original static workbook is retained for styling and compatibility. Reporting export includes register rows and derived golden-set, review-history and security-inheritance outputs. Test with `node --test tests/*.test.mjs`.
+
+### 중앙 인증 및 공유 워크스페이스
+- `/api/studio`는 Vercel 서버에서 Supabase PostgreSQL의 비공개 스키마에 접근합니다. `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `STUDIO_DB_SECRET` 환경 변수가 필요합니다. 서버 비밀값은 저장소 및 브라우저에 포함하지 않습니다.
+- 관리자 초기 비밀번호는 운영자에게 별도 전달하는 임시 비밀번호이며 최초 로그인 시 변경합니다. 비밀번호는 개별 솔트가 있는 PBKDF2-HMAC-SHA256 600,000회, 세션 토큰은 SHA-256으로 저장합니다. 세션은 8시간이고 HttpOnly/SameSite 쿠키로 관리됩니다.
+- 관리자만 계정을 등록·초기화·삭제합니다. 계정 변경·로그인·워크스페이스 저장은 서버 감사 이력에 남습니다.
+- 서버 저장 버튼으로 진단/매뉴얼/검수/협업/Excel 결과와 온톨로지·매뉴얼 편집 초안을 공유합니다. 버전 충돌 시 덮어쓰지 않고 오류를 표시합니다. 기존 브라우저 데이터는 Settings에서 관리자만 명시적으로 불러와 저장할 수 있습니다.
+- 기존 미사용 API는 차단합니다. 중앙 저장 기능은 승인 사용자가 공동 편집하는 시연 환경으로, 문서별/부서별 RBAC, SSO, 고객 운영 보안 검증은 별도 필요합니다.
+- Supabase 마이그레이션: `supabase/migrations/20261230_studio_central.sql`. 비밀값의 SHA-256 해시와 초기 관리자 비밀번호의 PBKDF2 해시는 별도 보안 절차에서 등록합니다.

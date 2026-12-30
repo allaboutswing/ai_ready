@@ -30,7 +30,7 @@ const menu = [
 ];
 
 function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=>void,children:React.ReactNode,onSearch:(q:string)=>void}) {
-  const {store,saved}=useDemo();
+  const {store,saved,save,saving,error,load}=useDemo();
   const [query,setQuery]=useState("");
   let last="";
   return <div className="app">
@@ -44,12 +44,12 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
     <main className="main">
       <header className="topbar">
         <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="문서 통합 검색" placeholder="문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn primary topbar-action" type="submit" aria-label="검색"><Search size={16} aria-hidden="true"/><span>검색</span></button></form>
-        <div className="top-actions"><SessionControls/>
-          <span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn topbar-action" aria-label="설정" onClick={()=>setPage("Settings")}><SettingsIcon size={16} aria-hidden="true"/><span>설정</span></button><button className="btn topbar-action topbar-history" title="실행 이력" aria-label={"실행 이력 "+store.runs.length+"건"} onClick={()=>setPage("Agent Center")}><History size={16} aria-hidden="true"/><span>실행 이력</span><b>{store.runs.length}</b></button>
+        <div className="top-actions"><SessionControls canLogout={()=>saved||confirm("저장하지 않은 변경이 있습니다. 로그아웃할까요?")}/>
+          <button className="btn primary topbar-action" disabled={saved||saving} onClick={save}>{saving?"저장 중…":saved?"서버 저장 완료":"서버 저장"}</button><button className="btn topbar-action" disabled={saving} onClick={()=>{if(saved||confirm("저장하지 않은 변경을 버리고 서버 데이터를 불러올까요?"))load();}}>새로고침</button><button className="btn topbar-action" aria-label="설정" onClick={()=>setPage("Settings")}><SettingsIcon size={16} aria-hidden="true"/><span>설정</span></button><button className="btn topbar-action topbar-history" title="실행 이력" aria-label={"실행 이력 "+store.runs.length+"건"} onClick={()=>setPage("Agent Center")}><History size={16} aria-hidden="true"/><span>실행 이력</span><b>{store.runs.length}</b></button>
         </div>
       </header>
-      <div className="content">{children}</div>
-      <div className="global-demo-note"><b>시연용 데이터</b> · 실제 고객 정보 및 측정 결과가 아닙니다. 변경사항은 브라우저에 저장됩니다.</div>
+      <div className="content">{error&&<p role="alert" className="auth-error">{error}</p>}{children}</div>
+      <div className="global-demo-note"><b>시연용 데이터</b> · 실제 고객 정보 및 측정 결과가 아닙니다. 업무 변경사항은 서버 저장 버튼으로 공유합니다. 온톨로지·매뉴얼 편집 초안도 함께 저장됩니다.</div>
     </main>
   </div>
 }
@@ -127,7 +127,7 @@ function initialHistory():OntologyHistoryItem[]{
   return [TASKS[0],TASKS[8],TASKS[40]].map((task,i)=>({id:"demo-ontology-"+task.id,createdAt:"2026-12-22T01:0"+i+":00Z",text:demoSource(task.id).docs[0].excerpt,model:"규칙 기반 시연",title:task.task,favorite:i===0,result:demoOntology(task.id)}));
 }
 function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
-  const {log}=useDemo();
+  const {log,store,patch}=useDemo();
   const [text,setText]=useState(demoSource(TASKS[0].id).docs[0].excerpt);
   const [taskId,setTaskId]=useState(TASKS[0].id);
   const [result,setResult]=useState<OntologyResult|null>(initialResult);
@@ -137,10 +137,10 @@ function OntologyStudio({goGraph}:{goGraph:(result:OntologyResult)=>void}){
   const [historyQuery,setHistoryQuery]=useState("");
   const [sourceName,setSourceName]=useState(demoSource(TASKS[0].id).docs[0].id);
   useEffect(()=>{
-    try{const raw=localStorage.getItem(ONTO_KEY); if(raw){const data=readDemoStorage(raw);if(Array.isArray(data.history))setHistory(data.history.map((item:OntologyHistoryItem)=>({...item,model:"규칙 기반 시연"})));if(data.result)setResult(data.result);if(data.text)setText(data.text);if(data.taskId)setTaskId(data.taskId);if(data.sourceName)setSourceName(data.sourceName);}}catch{}
+    try{const data=store.patches["STUDIO-ONTOLOGY"]; if(data){if(Array.isArray(data.history))setHistory(data.history.map((item:OntologyHistoryItem)=>({...item,model:"규칙 기반 시연"})));if(data.result)setResult(data.result as OntologyResult);if(data.text)setText(String(data.text));if(data.taskId)setTaskId(String(data.taskId));if(data.sourceName)setSourceName(String(data.sourceName));}}catch{}
     setRestored(true);
   },[]);
-  useEffect(()=>{if(restored){try{localStorage.setItem(ONTO_KEY,JSON.stringify({text,result,history,taskId,sourceName}));}catch{setError("브라우저 저장 공간을 확인해 주세요.");}}},[text,result,history,taskId,sourceName,restored]);
+  useEffect(()=>{if(restored){const next={text,result,history,taskId,sourceName};if(JSON.stringify(store.patches["STUDIO-ONTOLOGY"])!==JSON.stringify(next))patch("STUDIO-ONTOLOGY",next);}},[text,result,history,taskId,sourceName,restored]);
   function chooseTask(id:string){const data=demoSource(id);setTaskId(id);setText(data.docs[0].excerpt);setSourceName(data.docs[0].id);setError("");}
   function updateHistory(item:OntologyHistoryItem,patch:{title?:string;favorite?:boolean}){setHistory(prev=>prev.map(h=>h.id===item.id?{...h,...patch}:h));}
   function analyze(){
@@ -304,8 +304,8 @@ function ManualWorkbench(){
   const [version,setVersion]=useState("v0.1");
   const [restored,setRestored]=useState(false);
   const manualKey=DEMO_STORAGE+":manual";
-  useEffect(()=>{try{const raw=localStorage.getItem(manualKey);if(raw){const data=readDemoStorage(raw);if(data.prompt)setPrompt(data.prompt);if(data.result)setPromptResult(data.result);if(data.version)setVersion(data.version);if(data.taskId)setTaskId(data.taskId);if(data.manualId)setManualId(data.manualId);}}catch{}setRestored(true);},[]);
-  useEffect(()=>{if(restored){try{localStorage.setItem(manualKey,JSON.stringify({prompt,result:promptResult,version,taskId,manualId}));}catch{setPromptError("브라우저 저장 공간을 확인해 주세요.");}}},[prompt,promptResult,version,taskId,manualId,restored]);
+  useEffect(()=>{try{const data=store.patches["STUDIO-MANUAL"];if(data){if(data.prompt)setPrompt(data.prompt as typeof defaultPrompt);if(data.result)setPromptResult(data.result as typeof promptResult);if(data.version)setVersion(String(data.version));if(data.taskId)setTaskId(String(data.taskId));if(data.manualId)setManualId(String(data.manualId));}}catch{}setRestored(true);},[]);
+  useEffect(()=>{if(restored){const next={prompt,result:promptResult,version,taskId,manualId};if(JSON.stringify(store.patches["STUDIO-MANUAL"])!==JSON.stringify(next))patch("STUDIO-MANUAL",next);}},[prompt,promptResult,version,taskId,manualId,restored]);
   const updatePrompt=(key:keyof typeof defaultPrompt,value:string)=>{setPrompt(p=>({...p,[key]:value}));setNotice("입력 변경됨 · 다시 실행하면 초안에 반영됩니다.");};
   function chooseTask(tid:string,mid?:string){
     const source=demoSource(tid);setTaskId(tid);setManualId(mid||manuals.find(m=>m.taskId===tid)?.id||manuals[0].id);setPrompt({...defaultPrompt,input:source.input});setPromptResult(makeDemoDraft(source.input,source.task.task));setNotice("업무 원문과 표준 프롬프트를 불러왔습니다.");setPromptError("");
@@ -421,10 +421,9 @@ function DemoHome(){
   const [page,setPage]=useState("Dashboard");
   useEffect(()=>{window.scrollTo(0,0);},[page]);
   const [query,setQuery]=useState("");
-  const [ontologyData,setOntologyData]=useState<OntologyResult>(initialResult);
-  useEffect(()=>{try{const raw=localStorage.getItem(ONTO_KEY);if(raw){const data=readDemoStorage(raw);if(data.result)setOntologyData(data.result);}}catch{}},[]);
-  function goGraph(result:OntologyResult){setOntologyData(result);setPage("Knowledge Graph");try{localStorage.setItem(DEMO_STORAGE+":graph",JSON.stringify(result));}catch{}}
-  useEffect(()=>{try{const graph=localStorage.getItem(DEMO_STORAGE+":graph");if(graph)setOntologyData(readDemoStorage(graph));}catch{localStorage.removeItem(DEMO_STORAGE+":graph");}},[]);
+  const {store,patch}=useDemo();
+  const [ontologyData,setOntologyData]=useState<OntologyResult>(()=>(store.patches["STUDIO-GRAPH"]?.result||store.patches["STUDIO-ONTOLOGY"]?.result||initialResult) as OntologyResult);
+  function goGraph(result:OntologyResult){setOntologyData(result);setPage("Knowledge Graph");patch("STUDIO-GRAPH",{result});}
   let content:React.ReactNode=<DemoDashboard navigate={setPage}/>;
   if(page==="My Work") content=<><Title name="My Work" desc="확인 요청·회신기한·검토 이력 관리"/><Ops kind="reviews"/></>;
   else if(page==="Data Assessment") content=<><DocumentWorkspace key="diagnosis" initialQuery={query}/><Ops kind="parsing"/></>;
