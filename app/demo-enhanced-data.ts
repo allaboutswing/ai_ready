@@ -9,8 +9,8 @@ export const QUALITY_CRITERIA = [
 export type Count={pass:number;total:number};
 export const validCount=(c:Count)=>Number.isInteger(c.pass)&&Number.isInteger(c.total)&&c.total>0&&c.pass>=0&&c.pass<=c.total;
 export const rate=(c:Count)=>validCount(c)?100*c.pass/c.total:null;
-export function qualityGate(counts:Count[],errors:number,source:boolean){
- const rows=QUALITY_CRITERIA.map(([label,target,formula],i)=>{const value=counts[i]?rate(counts[i]):null;return {label,target,formula,value,passed:value!==null&&value>=target};});
+export function qualityGate(counts:Count[],errors:number,source:boolean,targets?:number[]){
+ const rows=QUALITY_CRITERIA.map(([label,defaultTarget,formula],i)=>{const target=targets?.[i]??defaultTarget;const value=counts[i]?rate(counts[i]):null;return {label,target,formula,value,passed:Number.isFinite(target)&&target>=0&&target<=100&&value!==null&&value>=target};});
  return {rows,passed:rows.every(r=>r.passed)&&Number.isInteger(errors)&&errors===0&&source};
 }
 export type Stage={covered:boolean;ranked:string[];correct:Count;faithful:Count;complete:Count};

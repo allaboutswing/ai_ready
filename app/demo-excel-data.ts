@@ -1,3 +1,4 @@
+import {OPS_KINDS,OPS_STORAGE,validOps,affectedKnowledge,type OpsKind} from "./demo-ops-data.ts";
 export type Cell=string|number|boolean|null;
 export type Row=Record<string,unknown>;
 export type Field={key:string;label:string;type:"text"|"enum"|"int"|"date";options?:readonly string[];min?:number;max?:number};
@@ -19,6 +20,14 @@ export const EXCEL_SHEETS=[
  {name:"KMS 연계",source:"kms",fields:[e("structure","문서 구조",["미확인","적합","보완 필요","부적합"]),e("latest","최신성",["미확인","적합","보완 필요","부적합"]),e("access","접근성",["미확인","적합","보완 필요","부적합"]),e("plan","연계 방향",["선행 진단","기존 활용","메타데이터 연계","정비 후 연계","제외 검토"]),t("sync","동기화 기준"),t("versionEvidence","버전 근거"),t("owner","담당")]},
  {name:"실행 일정",source:"schedule",fields:[t("owner","담당"),n("progress","진척률",0,99),n("deadline","완료 목표 주",1,16)]},
  {name:"후속 확산",source:"expansion",fields:[e("difficulty","난이도",["상","중","하"]),n("hours","예상 공수 시간",1,1000),t("owner","운영 담당"),t("education","교육 이관 계획"),d("date","이관 예정일"),e("status","진행 상태",["계획","교육 예정","교육 완료","이관 검토"])]}
+,
+ {name:"지식 항목 매핑",source:"lineage",fields:[t("manualId","매뉴얼 ID"),t("sourceIds","원천 문서 ID (쉼표)"),t("lawIds","법령 ID (쉼표)"),t("location","원문 위치"),t("rule","판단 기준"),t("exception","예외"),t("regimes","적용 제도 (쉼표)"),d("effective","시행일"),d("expiry","유효기간 종료"),e("audience","이용 대상",["직원용","고객용","공통"]),e("disposition","처리 구분",["반영","중복","제외","보완"])]},
+ {name:"법령 변경관리",source:"laws",fields:[t("sourceId","원천 문서 ID"),t("clause","조항"),t("version","버전"),d("effective","시행일"),d("expiry","유효기간 종료"),t("owner","전문부서"),t("change","변경 내용")]},
+ {name:"현업 검토 요청",source:"reviews",fields:[t("manualId","매뉴얼 ID"),t("sourceIds","근거 문서 ID (쉼표)"),t("owner","담당자"),d("due","회신 기한"),t("question","확인 질문"),t("before","변경 전"),t("after","변경 후 / 제안")]},
+ {name:"골든셋",source:"gold",fields:[t("question","질문"),t("answer","기대 답변"),t("expected","정답 근거 ID (쉼표)"),t("group","질문 그룹"),e("dataset","데이터 구분",["작성용","검증용"]),e("difficulty","난이도",["상","중","하"]),n("frequency","빈도",1,1000000),t("beforeRanked","정비 전 검색 ID (순위순)"),t("afterRanked","정비 후 검색 ID (순위순)"),e("beforeCoverage","정비 전 커버리지",["미평가","답변 가능","부분 가능","불가능"]),e("afterCoverage","정비 후 커버리지",["미평가","답변 가능","부분 가능","불가능"]),e("beforeAnswer","정비 전 채점",["미평가","정답","오답"]),e("afterAnswer","정비 후 채점",["미평가","정답","오답"]),t("note","채점 근거")]},
+ {name:"표준 용어 사전",source:"terms",fields:[t("standard","표준 용어"),t("aliases","동의어·약어"),t("definition","정의"),t("owner","담당자")]},
+ {name:"전처리 보정",source:"parsing",fields:[t("sourceId","원천 문서 ID"),e("strategy","처리 방식",["PDF 텍스트","레이아웃·표","OCR·이미지","HTML·링크","문서 구조"]),t("original","원문"),t("extracted","추출 결과"),t("corrected","보정 결과"),t("owner","담당자"),t("note","보정 사유")]},
+ {name:"지식 보안 정책",source:"securityPolicy",fields:[t("sourceIds","원천 문서 ID (쉼표)"),e("audience","이용 대상",["직원용","고객용","공통"]),e("aiUse","AI 활용",["금지","별도 승인","권한별 허용"]),t("owner","담당자"),t("reason","보안 판단 근거")]}
 ] as const;
 export type Source=typeof EXCEL_SHEETS[number]["source"];
 export type ExcelRow={row:number;values:Cell[]};
@@ -48,14 +57,18 @@ export function planExcel(sheets:ExcelSheet[],sources:Sources):ImportPlan{
    if(vals.slice(2).every(blank)){skipped++;continue;}
    if(vals.slice(header.length).some(v=>!blank(v))){errors.push(loc+": 정의되지 않은 열에 입력");continue;}
    const id=typeof vals[0]==="string"?vals[0].trim():"",record=byId.get(id),key=def.source+":"+id;
-   if(!id||!record){errors.push(loc+": 등록된 ID가 아님 ("+id+")");continue;}
+   const ops=OPS_KINDS.includes(def.source as OpsKind);
+   if(!id||(!record&&!ops)){errors.push(loc+": 등록된 ID가 아님 ("+id+")");continue;}
    if(seen.has(key)){errors.push(loc+": 동일 ID 중복 수정 ("+id+")");continue;}seen.add(key);
-   const values:Row={},old:Row={};let valid=true;
-   def.fields.forEach((f,i)=>{const cell=vals[i+2];if(blank(cell))return;try{const x=fieldValue(f,cell!);if(record[f.key]!==x){values[f.key]=x;old[f.key]=record[f.key]??"";}}catch(err){errors.push(loc+" · "+f.label+": "+(err as Error).message);valid=false;}});
-   if(def.source==="schedule"&&typeof values.deadline==="number"&&values.deadline<Number(record.start)){errors.push(loc+": 완료 목표 주가 시작 주보다 빠릅니다.");valid=false;}
-   if(valid&&Object.keys(values).length)changes.push({sheet:sheet.name,row:row.row,id,label:String(record.label??id),values,old});else if(valid)skipped++;
+   const prior=record??{},values:Row={},old:Row={};let valid=true;
+   if(!record&&ops){const label=typeof vals[1]==="string"?vals[1].trim():"";if(!label){errors.push(loc+": 신규 대상명 입력 필요");valid=false;}values.label=label;}
+   def.fields.forEach((f,i)=>{const cell=vals[i+2];if(blank(cell))return;try{const x=fieldValue(f,cell!);if(prior[f.key]!==x){values[f.key]=x;old[f.key]=prior[f.key]??"";}}catch(err){errors.push(loc+" · "+f.label+": "+(err as Error).message);valid=false;}});
+   if(def.source==="schedule"&&typeof values.deadline==="number"&&values.deadline<Number(prior.start)){errors.push(loc+": 완료 목표 주가 시작 주보다 빠릅니다.");valid=false;}
+   if(valid&&Object.keys(values).length)changes.push({sheet:sheet.name,row:row.row,id,label:String(prior.label??values.label??id),values,old});else if(valid)skipped++;
   }
  }
+ const projectedLaws=[...(sources.laws??[])];for(const c of changes.filter(c=>c.sheet==="법령 변경관리")){const i=projectedLaws.findIndex(r=>r.id===c.id);if(i>=0)projectedLaws[i]={...projectedLaws[i],...c.values};else projectedLaws.push({id:c.id,...c.values});}
+ for(const c of changes){const def=EXCEL_SHEETS.find(s=>s.name===c.sheet)!;if(OPS_KINDS.includes(def.source as OpsKind)){const prior=sources[def.source].find(r=>r.id===c.id)??{};for(const err of validOps(def.source as OpsKind,{...prior,...c.values,id:c.id},sources.docs,sources.manuals,projectedLaws))errors.push(c.sheet+" "+c.row+"행: "+err);}}
  if(!recognized)errors.push("지원되는 입력 시트가 없습니다.");
  return {changes,errors,skipped};
 }
@@ -66,6 +79,16 @@ export function makeExcelBatch(plan:ImportPlan,sources:Sources,patches:Batch):Ba
  const replace=(source:Source,key:string,container:string,id:string,v:Row)=>{const rows=(out[key]?.[container]??patches[key]?.[container]??sources[source]) as Row[];merge(key,{[container]:rows.map(r=>String(r.id??r.label??r.channel)===id?{...r,...v}:r)});};
  for(const c of plan.changes){
   const def=EXCEL_SHEETS.find(s=>s.name===c.sheet)!;const v={...c.values};
+  if(OPS_KINDS.includes(def.source as OpsKind)){
+   const key=OPS_STORAGE(def.source),rows=(out[key]?.rows??patches[key]?.rows??sources[def.source]) as Row[],prior=rows.find(r=>r.id===c.id);
+   const status=def.source==="reviews"?"검토 요청":def.source==="securityPolicy"?"미승인":"검토 대기";
+   const edited:Row={...prior,...v,id:c.id,status,...(def.source==="reviews"?{history:[...((prior?.history as Row[])??[]),{time:new Date().toISOString(),action:"Excel 수정 · 재검토 요청",before:prior?.after??"",after:v.after??prior?.after??""}],level:"담당자"}:{})};
+   merge(key,{rows:prior?rows.map(r=>r.id===c.id?edited:r):[...rows,edited]});
+   const invalidate=(id:unknown)=>{if(typeof id!=="string"||!sources.manuals.some(m=>m.id===id))return;merge(id,{status:"검토",note:"지식·검토 변경으로 재검증 필요"});merge("ADV-QUALITY-"+id,{decision:"미검증"});merge("DEL-RECON-"+id,{confirmed:false});merge("DEL-APPROVAL-"+id,{steps:Array.from({length:6},()=>({status:"대기",reviewer:"",note:""}))});};
+   if(def.source==="lineage"||def.source==="reviews"){invalidate(prior?.manualId);invalidate(edited.manualId);}
+   if(def.source==="laws")affectedKnowledge(edited,(out[OPS_STORAGE("lineage")]?.rows??sources.lineage??[]) as Row[]).forEach(r=>invalidate(r.manualId));
+   continue;
+  }
   if(def.source==="docs"){
    if(v.grade){v.migration=({A:"이관 후보",B:"정비 후 이관",C:"변환 후 이관",D:"제외"} as Row)[String(v.grade)];v.status=v.grade==="D"?"제외":"대기";}
    merge(c.id,v);

@@ -1,5 +1,8 @@
 "use client";
 import {AssetLibrary,ReconcilePanel} from "./demo-delivery";
+import {AuthGate,AccountManagement,SessionControls} from "./demo-auth";
+import {OpsPanel} from "./demo-ops";
+import type {OpsKind} from "./demo-ops-data";
 import {DualManual} from "./demo-enhanced";
 import { useEffect, useState } from "react";
 import {Search,Settings as SettingsIcon,History} from "lucide-react";
@@ -9,6 +12,7 @@ import { makeDemoDraft, demoSource } from "./demo-analysis";
 
 const menu = [
   ["Dashboard","HOME"],
+  ["My Work","HOME"],
   ["Data Assessment","WORKSPACE"],
   ["Knowledge Management","WORKSPACE"],
   ["Manual Studio","WORKSPACE"],
@@ -21,6 +25,7 @@ const menu = [
   ["Knowledge Graph","FUTURE"],
   ["Agent Center","ADMIN"],
   ["Excel Center","ADMIN"],
+  ["Account Management","ADMIN"],
   ["Settings","ADMIN"]
 ];
 
@@ -39,7 +44,7 @@ function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=
     <main className="main">
       <header className="topbar">
         <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="문서 통합 검색" placeholder="문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn primary topbar-action" type="submit" aria-label="검색"><Search size={16} aria-hidden="true"/><span>검색</span></button></form>
-        <div className="top-actions">
+        <div className="top-actions"><SessionControls/>
           <span className="demo-save-state">{saved?"로컬 저장":"저장 오류"}</span><button className="btn topbar-action" aria-label="설정" onClick={()=>setPage("Settings")}><SettingsIcon size={16} aria-hidden="true"/><span>설정</span></button><button className="btn topbar-action topbar-history" title="실행 이력" aria-label={"실행 이력 "+store.runs.length+"건"} onClick={()=>setPage("Agent Center")}><History size={16} aria-hidden="true"/><span>실행 이력</span><b>{store.runs.length}</b></button>
         </div>
       </header>
@@ -410,6 +415,8 @@ function ManualWorkbench(){
   </>;
 }
 
+function Ops({kind}:{kind:OpsKind}){const {docs,manuals,store,applyBatch}=useDemo();return <OpsPanel key={kind} kind={kind} docs={docs} manuals={manuals} patches={store.patches} applyBatch={applyBatch}/>;}
+
 function DemoHome(){
   const [page,setPage]=useState("Dashboard");
   useEffect(()=>{window.scrollTo(0,0);},[page]);
@@ -419,11 +426,12 @@ function DemoHome(){
   function goGraph(result:OntologyResult){setOntologyData(result);setPage("Knowledge Graph");try{localStorage.setItem(DEMO_STORAGE+":graph",JSON.stringify(result));}catch{}}
   useEffect(()=>{try{const graph=localStorage.getItem(DEMO_STORAGE+":graph");if(graph)setOntologyData(readDemoStorage(graph));}catch{localStorage.removeItem(DEMO_STORAGE+":graph");}},[]);
   let content:React.ReactNode=<DemoDashboard navigate={setPage}/>;
-  if(page==="Data Assessment") content=<DocumentWorkspace key="diagnosis" initialQuery={query}/>;
-  else if(page==="Knowledge Management") content=<DocumentWorkspace key="management" management/>;
-  else if(page==="Manual Studio") content=<ManualWorkbench/>;
-  else if(page==="Quality Gate") content=<QualityWorkspace/>;
-  else if(page==="Field Collaboration") content=<CollaborationWorkspace/>;
+  if(page==="My Work") content=<><Title name="My Work" desc="확인 요청·회신기한·검토 이력 관리"/><Ops kind="reviews"/></>;
+  else if(page==="Data Assessment") content=<><DocumentWorkspace key="diagnosis" initialQuery={query}/><Ops kind="parsing"/></>;
+  else if(page==="Knowledge Management") content=<><DocumentWorkspace key="management" management/><Ops kind="lineage"/><Ops kind="laws"/><Ops kind="terms"/></>;
+  else if(page==="Manual Studio") content=<><ManualWorkbench/><Ops kind="lineage"/></>;
+  else if(page==="Quality Gate") content=<><QualityWorkspace/><Ops kind="gold"/></>;
+  else if(page==="Field Collaboration") content=<><CollaborationWorkspace/><Ops kind="reviews"/></>;
   else if(page==="Project Control") content=<ProjectWorkspace/>;
   else if(page==="Platform Design") content=<PlatformWorkspace/>;
   else if(page==="PoC Lab") content=<PoCWorkspace/>;
@@ -431,7 +439,8 @@ function DemoHome(){
   else if(page==="Knowledge Graph") content=<KnowledgeGraph data={ontologyData}/>;
   else if(page==="Agent Center") content=<AgentWorkspace navigate={setPage}/>;
   else if(page==="Excel Center") content=<ExcelWorkspace/>;
-  else if(page==="Settings") content=<SettingsWorkspace/>;
+  else if(page==="Account Management") content=<AccountManagement/>;
+  else if(page==="Settings") content=<><SettingsWorkspace/><Ops kind="securityPolicy"/></>;
   return <Shell page={page} setPage={setPage} onSearch={q=>{setQuery(q);setPage("Data Assessment");}}>{content}</Shell>;
 }
-export default function Home(){return <DemoProvider><DemoHome/></DemoProvider>;}
+export default function Home(){return <AuthGate><DemoProvider><DemoHome/></DemoProvider></AuthGate>;}

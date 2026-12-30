@@ -33,7 +33,7 @@ function useStore(){
   const poc=useMemo(()=>merge(POC,store),[store]);
   function patch(id:string,changes:Record<string,unknown>){setStore(s=>({...s,patches:{...s.patches,[id]:{...s.patches[id],...changes}}}));}
   function applyBatch(batch:Record<string,Record<string,unknown>>,summary:string){
-    setStore(s=>{const patches={...s.patches};for(const [id,changes] of Object.entries(batch))patches[id]={...patches[id],...changes};return {...s,patches,runs:[{id:String(Date.now())+"-Excel",agent:"Excel Import",time:new Date().toISOString(),result:summary},...s.runs].slice(0,50)};});
+    setStore(s=>{const patches={...s.patches};for(const [id,changes] of Object.entries(batch))patches[id]={...patches[id],...changes};return {...s,patches,runs:[{id:String(Date.now())+"-Excel",agent:batch["DEL-EXCEL-HISTORY"]?"Excel Import":"Knowledge Operations",time:new Date().toISOString(),result:summary},...s.runs].slice(0,50)};});
   }
   function addDocument(taskId:string){
     const task=TASKS.find(t=>t.id===taskId)||TASKS[0];const doc=DOCUMENTS.find(d=>d.taskId===task.id)||DOCUMENTS[0];
