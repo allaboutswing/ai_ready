@@ -1,3 +1,4 @@
+import {PACKAGE_PREFIX,packageSheets,packageGate,type ManualPackage,type SourceDoc} from "./demo-manual-package-data";
 import JSZip from "jszip";
 import {goldReport, inheritedSecurity} from "./demo-ops-data";
 import {EXCEL_SHEETS,excelHeader,type Sources,type Row,type Batch} from "./demo-excel-data";
@@ -30,6 +31,8 @@ export function resultSheets(sources:Sources,patches:Batch,poc:Row[],runs:Row[])
  result.push({name:"골든셋 평가 결과",headers:["평가 기준","정비 전","정비 후","비고"],rows:[["검증 질문",report.validation,report.evaluated,report.leakage?"데이터 누출 · 평가 차단":"검증용 평가 완료 건수"],...["지식 커버리지 (%)","가중 커버리지 (%)","Hit@5 (%)","Recall@5 (%)","MRR@5","답변 정확도 (%)"].map((name,i)=>[name,report.before?.[i],report.after?.[i],"Top K=5 / 입력 결과 계산"]),["오답 전환","","",report.regressions.join(", ")]]});
  result.push({name:"현업 요청 이력",headers:["요청 ID","시각","처리","검토자","의견","변경 전","변경 후"],rows:(sources.reviews??[]).flatMap(r=>((r.history as Row[]|undefined)??[]).map(h=>[value(r.id),...row(h,["time","action","reviewer","note","before","after"])]))});
  result.push({name:"보안 상속 검토",headers:["정책 ID","원천 ID","상속 등급","이용 대상","승인 상태"],rows:(sources.securityPolicy??[]).map(r=>[value(r.id),value(r.sourceIds),inheritedSecurity(String(r.sourceIds??"").split(",").map(x=>x.trim()).filter(Boolean),sources.docs),value(r.audience),value(r.status)])});
+ const packages=Object.entries(patches).filter(([key,v])=>key.startsWith(PACKAGE_PREFIX)&&v.data).map(([key,v])=>{const p=v.data as ManualPackage;return packageSheets(key.slice(PACKAGE_PREFIX.length),{...p,approved:packageGate(p,sources.docs as SourceDoc[]).ready?p.approved:""});});
+ if(packages.length)packages[0].forEach((sheet,i)=>result.push({...sheet,rows:packages.flatMap(group=>group[i].rows)}));
  result.push({name:"실행 이력",headers:["시각","업무","결과"],rows:runs.map(r=>row(r,["time","agent","result"]))});return result;
 }
 export async function buildResultXlsx(sheets:ResultSheet[],base:ArrayBuffer,isTemplate=false):Promise<Blob>{

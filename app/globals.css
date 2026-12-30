@@ -318,3 +318,14 @@
 .workspace-tabpanel .adv-table,.workspace-tabpanel .demo-table-scroll{max-height:62vh;overflow:auto;overscroll-behavior:contain}
 .workspace-tabpanel .adv-table thead th,.workspace-tabpanel .demo-table-scroll thead th{position:sticky;top:0;background:#f4f8fc;z-index:1}
 @media(max-width:760px){.workspace-tabpanel .adv-table,.workspace-tabpanel .demo-table-scroll{max-height:65vh}}
+
+/* Nested package workflow: compact forms and non-sticky secondary tab bar. */
+.manual-package .workspace-tabbar{position:static;z-index:auto}
+.manual-package .adv-form{grid-template-columns:minmax(0,1fr);gap:10px}
+.manual-package .adv-form textarea{min-height:70px;resize:vertical}
+.manual-package .adv-table td{overflow-wrap:anywhere}
+.manual-package .actions{flex-wrap:wrap}
+.manual-package .actions .search{min-width:130px;max-width:240px}
+.manual-package input[type=file]{max-width:230px;font-size:12px}
+.manual-package .grid.two>*{min-width:0}
+@media(max-width:1000px){.manual-package .grid.two{grid-template-columns:1fr}}

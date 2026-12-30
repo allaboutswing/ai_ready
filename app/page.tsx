@@ -10,6 +10,7 @@ import { DemoProvider, useDemo, ExcelWorkspace, DemoDashboard, DocumentWorkspace
 import { DEMO_STORAGE, TASKS, downloadFile, readDemoStorage } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
 import {NAV_GROUPS,WORK_STAGES,workNavigation,pageLabel} from "./demo-workflow";
+import {ManualPackageWorkspace} from "./demo-manual-package";
 import {WorkspaceTabs} from "./workspace-tabs";
 
 function WorkGuide({page,navigate}:{page:string;navigate:(p:string)=>void}){
@@ -292,11 +293,11 @@ function KnowledgeGraph({data}:{data:OntologyResult|null}){
 
 function ManualWorkbench(){
   const [workTab,setWorkTab]=useState("portfolio");
-  const {manuals,patch,log,store}=useDemo();
+  const {manuals,docs,patch,log,store}=useDemo();
   const defaultPrompt={
     role:"너는 금융투자업의 업무매뉴얼 표준화 전문가야. 입력 자료에서 확인되는 내용만 사용해 현업 검토용 초안을 작성해.",
     input:demoSource(TASKS[0].id).input,
-    task:"1. 업무 목적·처리절차·담당·기한·조건·예외·승인 기준을 추출해.\n2. 문서별 동일 항목을 비교해 상충을 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 작성해.\n4. 상충·누락은 '현업 확인 필요'로 분리해.",
+    task:"1. 업무 목적·처리절차·담당·기한·조건·예외·승인 기준을 추출해.\n2. 문서별 동일 항목을 비교해 상충을 확인해.\n3. 표준 업무매뉴얼 양식에 맞춰 작성해.\n4. 상충·누락은 '현업 확인 필요'로 분리해.\n5. 공통 지식과 업무별 지식을 분리하고 업무 범위에 맞는 통합·분할·참조 및 복수 산출물을 제안해.",
     output:"업무 정의 / 처리 절차 / 핵심 기준값 / 조건·예외 / 용어 / 근거가 포함된 제도·프로세스 초안, 핵심 수치 표, 적용 조건·슬롯·분기표, FAQ·용어집, 근거 및 상충 목록. (아래 구조화 예시는 사전 구성된 시연 데이터이며 실행 결과와 구분.)",
     constraints:"원문의 의미를 보존하고 자료에 없는 내용은 생성하지 마. 금액·비율·기한·승인권자는 원문을 유지해. 문서 간 값은 모두 병기하고 불확실한 사항은 현업 확인 필요로 표시해."
   };
@@ -330,8 +331,9 @@ function ManualWorkbench(){
   return <><Title name="Manual Studio" desc="업무 정의 → 자료 정리 → 프롬프트 설계 → AI 초안 → 현업 검토 → 품질 검증 → 확정의 동일 공정으로 업무매뉴얼을 표준화합니다."/>
 <div className="execution-flow six">{["업무 정의","자료 정리","프롬프트","초안 작성","현업 검토","품질 검증"].map((v,i)=><span key={v}>{i+1}<b>{v}</b></span>)}</div><div className="work-selection-summary"><span>선택 업무: <b>{TASKS.find(t=>t.id===taskId)?.task||taskId}</b></span><span>매뉴얼 {manualId} · {version}</span></div><WorkspaceTabs value={workTab} onChange={setWorkTab} tabs={[
 {id:"portfolio",label:"표준화 대상",content:<>
-<ManualPortfolio onSelect={(tid,mid)=>{chooseTask(tid,mid);setWorkTab("prompt");window.scrollTo({top:0,behavior:"smooth"});}}/>
+<ManualPortfolio onSelect={(tid,mid)=>{chooseTask(tid,mid);setWorkTab("package");window.scrollTo({top:0,behavior:"smooth"});}}/>
 </>},
+{id:"package",label:"다중 문서·산출물",content:<ManualPackageWorkspace key={taskId} taskId={taskId} taskName={TASKS.find(t=>t.id===taskId)?.task||taskId} docs={docs} patches={store.patches} patch={patch} log={log} onPrompt={input=>{updatePrompt("input",input);setWorkTab("prompt");window.scrollTo(0,0);}}/>},
 {id:"prompt",label:"프롬프트 설계",content:<>
 <div className="card prompt-designer">
       <div className="prompt-head">
