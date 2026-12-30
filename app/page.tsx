@@ -5,50 +5,44 @@ import {OpsPanel} from "./demo-ops";
 import type {OpsKind} from "./demo-ops-data";
 import {DualManual} from "./demo-enhanced";
 import { useEffect, useState } from "react";
-import {Search,Settings as SettingsIcon,History} from "lucide-react";
+import {Search,Settings as SettingsIcon,History,ArrowLeft,ArrowRight,Menu,X} from "lucide-react";
 import { DemoProvider, useDemo, ExcelWorkspace, DemoDashboard, DocumentWorkspace, ManualPortfolio, KnowledgeStructureExample, QualityWorkspace, CollaborationWorkspace, ProjectWorkspace, PlatformWorkspace, PoCWorkspace, AgentWorkspace, SettingsWorkspace } from "./demo-workspace";
 import { DEMO_STORAGE, TASKS, downloadFile, readDemoStorage } from "./demo-data";
 import { makeDemoDraft, demoSource } from "./demo-analysis";
+import {NAV_GROUPS,WORK_STAGES,workNavigation} from "./demo-workflow";
 
-const menu = [
-  ["Dashboard","HOME"],
-  ["My Work","HOME"],
-  ["Data Assessment","WORKSPACE"],
-  ["Knowledge Management","WORKSPACE"],
-  ["Manual Studio","WORKSPACE"],
-  ["Quality Gate","WORKSPACE"],
-  ["Field Collaboration","WORKSPACE"],
-  ["Project Control","PROJECT"],
-  ["Platform Design","PROJECT"],
-  ["PoC Lab","FUTURE"],
-  ["Ontology Design","FUTURE"],
-  ["Knowledge Graph","FUTURE"],
-  ["Agent Center","ADMIN"],
-  ["Excel Center","ADMIN"],
-  ["Account Management","ADMIN"],
-  ["Settings","ADMIN"]
-];
+function WorkGuide({page,navigate}:{page:string;navigate:(p:string)=>void}){
+  const flow=workNavigation(page);
+  if(!flow)return null;
+  const {stage,stageIndex,previous,next}=flow;
+  return <section className="work-guide" aria-label="업무 진행 순서">
+    <div className="work-guide-copy"><div className="work-guide-stage">업무 흐름 · {String(stageIndex+1).padStart(2,"0")} / {WORK_STAGES.length}</div><strong>{stage.title}</strong><p>{stage.guide}</p><small>완료 확인: {stage.done}</small></div>
+    <div className="work-guide-actions"><button type="button" className="btn" onClick={()=>navigate(previous||"Dashboard")}><ArrowLeft size={15}/> {previous?"이전 업무":"대시보드"}{previous&&<small>{previous}</small>}</button><button type="button" className="btn primary" onClick={()=>navigate(next||"Project Control")}>{next?"다음 업무":"최종 이관 확인"} <ArrowRight size={15}/>{<small>{next||"Project Control"}</small>}</button></div>
+  </section>;
+}
 
 function Shell({page,setPage,children,onSearch}:{page:string,setPage:(p:string)=>void,children:React.ReactNode,onSearch:(q:string)=>void}) {
-  const {store,saved,save,saving,error,load}=useDemo();
+  const {store,saved,save,saving,error,load,isAdmin}=useDemo();
   const [query,setQuery]=useState("");
-  let last="";
+  const [menuOpen,setMenuOpen]=useState(false);
+  const navigate=(target:string)=>{setPage(target);setMenuOpen(false);};
   return <div className="app">
-    <aside className="sidebar">
-      <button type="button" className="brand brand-home" aria-label="CJ AI-Ready Studio 홈으로 이동" title="홈으로 이동" onClick={()=>{setPage("Dashboard");window.scrollTo({top:0,behavior:"auto"});}}><span className="brand-mark" aria-hidden="true">AI</span><span>CJ AI-Ready Studio</span></button>
-      {menu.map(([label,group]) => <div key={label}>
-        {last!==group && (last=group) && <div className="nav-group">{group}</div>}
-        <button className={"nav "+(page===label?"active":"")} onClick={()=>setPage(label)}><span className="dot"/>{label}</button>
-      </div>)}
+    <aside id="studio-sidebar" className={"sidebar workflow-sidebar "+(menuOpen?"menu-open":"")}>
+      <button type="button" className="brand brand-home" aria-label="CJ AI-Ready Studio 홈으로 이동" title="홈으로 이동" onClick={()=>{navigate("Dashboard");window.scrollTo({top:0,behavior:"auto"});}}><span className="brand-mark" aria-hidden="true">AI</span><span>CJ AI-Ready Studio</span></button>
+      <nav aria-label="업무 메뉴">{NAV_GROUPS.map(group=><div className="work-nav-group" key={group.label}>
+        <div className="nav-group">{group.label}</div>
+        {group.items.map(([label,description])=><button type="button" key={label} className={"nav work-nav "+(page===label?"active":"")} aria-current={page===label?"page":undefined} onClick={()=>navigate(label)}><span className="dot"/><span className="work-nav-copy"><span>{label==="Account Management"&&!isAdmin?"My Account":label}</span><small>{label==="Account Management"&&!isAdmin?"내 비밀번호 변경":description}</small></span></button>)}
+      </div>)}</nav>
     </aside>
+    {menuOpen&&<button type="button" className="work-menu-backdrop" aria-label="메뉴 닫기" onClick={()=>setMenuOpen(false)}/>}
     <main className="main">
-      <header className="topbar">
+      <header className="topbar"><button type="button" className="btn work-menu-toggle" aria-label={menuOpen?"업무 메뉴 닫기":"업무 메뉴 열기"} aria-controls="studio-sidebar" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button>
         <form className="demo-global-search" onSubmit={e=>{e.preventDefault();onSearch(query);}}><input className="search" aria-label="문서 통합 검색" placeholder="문서명·업무 검색..." value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn primary topbar-action" type="submit" aria-label="검색"><Search size={16} aria-hidden="true"/><span>검색</span></button></form>
         <div className="top-actions"><SessionControls canLogout={()=>saved||confirm("저장하지 않은 변경이 있습니다. 로그아웃할까요?")}/>
           <button className="btn primary topbar-action" disabled={saved||saving} onClick={save}>{saving?"저장 중…":saved?"서버 저장 완료":"서버 저장"}</button><button className="btn topbar-action" disabled={saving} onClick={()=>{if(saved||confirm("저장하지 않은 변경을 버리고 서버 데이터를 불러올까요?"))load();}}>새로고침</button><button className="btn topbar-action" aria-label="설정" onClick={()=>setPage("Settings")}><SettingsIcon size={16} aria-hidden="true"/><span>설정</span></button><button className="btn topbar-action topbar-history" title="실행 이력" aria-label={"실행 이력 "+store.runs.length+"건"} onClick={()=>setPage("Agent Center")}><History size={16} aria-hidden="true"/><span>실행 이력</span><b>{store.runs.length}</b></button>
         </div>
       </header>
-      <div className="content">{error&&<p role="alert" className="auth-error">{error}</p>}{children}</div>
+      <div className="content">{error&&<p role="alert" className="auth-error">{error}</p>}<WorkGuide page={page} navigate={navigate}/>{children}</div>
       <div className="global-demo-note"><b>시연용 데이터</b> · 실제 고객 정보 및 측정 결과가 아닙니다. 업무 변경사항은 서버 저장 버튼으로 공유합니다. 온톨로지·매뉴얼 편집 초안도 함께 저장됩니다.</div>
     </main>
   </div>

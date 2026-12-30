@@ -2,13 +2,14 @@
 import {ExcelCenter} from "./demo-excel";
 import {AssetLibrary,GapPanel,KMSPanel,WorkDefinition,WorkloadPanel,ApprovalPanel,SchedulePanel,ExpansionPanel,POCPanel,pocState,DeliverySummary} from "./demo-delivery";
 import {KnowledgeEnhancement,EnhancedQuality,ParserPanel,ProjectPanel,PolicyPanel} from "./demo-enhanced";
-import {ArrowRight,ClipboardCheck,Database,FileText,ShieldCheck,Users} from "lucide-react";
+import {ArrowRight,ClipboardCheck,Database,FileText,ShieldCheck,Users,CalendarCheck,Layers,Network,FileSpreadsheet} from "lucide-react";
 import {createContext,useContext,useEffect,useMemo,useState,type ReactNode} from "react";
 import {Donut,ProportionStrip,Gauge,Ring,Waffle,MetricColumns,Heatmap,Treemap,StackedColumns,Radar,StatusBoard,Timeline} from "./demo-charts";
 import {CHART_COLORS,GRADE_COLORS,STATUS_COLORS,share} from "./demo-chart-data";
 import {AGENTS,average,CHANNELS,CHANNEL_PROFILES,DOMAINS,ISA_DEMO_TASK,ISA_SLOTS,ISA_VALUES,ISA_BRANCHES,ISA_QA,resolveDemoIsa,DEMO_STORAGE,DEPARTMENTS,DOCUMENTS,downloadCsv,downloadFile,readDemoStorage,FEEDBACK,GRADES,GRADE_LABEL,INTERVIEWS,MANUALS,MANUAL_STATUS,PEOPLE,percent,POC,PROJECTS,REQUIREMENTS,SECURITY,TASKS,type DocumentRecord} from "./demo-data";
 
 import {studio} from "./studio-client";
+import {WORK_STAGES,workflowMetrics} from "./demo-workflow";
 import {useAuth} from "./demo-auth";
 type Row={id:string};
 type Store={patches:Record<string,Record<string,unknown>>;added:DocumentRecord[];runs:{id:string;agent:string;time:string;result:string}[];settings:{workspace:string;target:number;retention:number};};
@@ -63,7 +64,9 @@ function Table({headers,children}:{headers:string[];children:ReactNode}){return 
 function DashboardAction({label,onClick}:{label:string;onClick:()=>void}){return <button type="button" className="btn dashboard-action" onClick={onClick}>{label}<ArrowRight size={15} aria-hidden="true"/></button>;}
 function Empty({columns}:{columns:number}){return <tr><td colSpan={columns} className="demo-empty">조건에 맞는 데이터가 없습니다.</td></tr>;}
 export function DemoDashboard({navigate}:{navigate:(p:string)=>void}){
-  const {docs,manuals,people,interviews,feedback,store,patch,log}=useDemo();
+  const {docs,manuals,people,interviews,feedback,store,patch,log,projects,requirements,poc}=useDemo();
+  const metrics=workflowMetrics({docs,manuals,feedback,projects,requirements,poc,patches:store.patches});
+  const stageIcons=[CalendarCheck,Database,ShieldCheck,FileText,ClipboardCheck,Layers,Network,FileSpreadsheet];
   const survey=people.filter(p=>p.survey==="완료").length, interview=interviews.filter(i=>i.status==="완료").length, analyzed=docs.filter(d=>d.status==="완료").length;
   return <><DemoTitle title="AI-Ready Knowledge Dashboard" desc="금융 업무 데이터를 바탕으로 비정형 지식의 진단, 관리, 표준화 및 현업 검증 현황을 확인합니다."/><KPIs items={[
     ["수집 문서",fmt(docs.length),DEPARTMENTS.length+"개 부서 · "+CHANNELS.length+"개 채널"],
@@ -71,7 +74,10 @@ export function DemoDashboard({navigate}:{navigate:(p:string)=>void}){
     ["진단 완료",fmt(analyzed),percent(analyzed,docs.length)+"%"],
     ["설문 참여율",percent(survey,people.length)+"%",`${survey} / ${people.length}명`],
     ["인터뷰 완료율",percent(interview,interviews.length)+"%",`${interview} / ${interviews.length}건`]
-  ]}/><div className="card demo-workflow"><div className="section-title">AI-Ready Studio Workflow</div><div className="workflow">{[{label:"수집·진단",page:"Data Assessment",Icon:Database},{label:"지식 관리",page:"Knowledge Management",Icon:ShieldCheck},{label:"표준 매뉴얼",page:"Manual Studio",Icon:FileText},{label:"품질 검증",page:"Quality Gate",Icon:ClipboardCheck},{label:"현업 협업",page:"Field Collaboration",Icon:Users}].map(({label,page,Icon})=><button type="button" className="step demo-step dashboard-workflow-button" key={page} onClick={()=>navigate(page)}><div className="dashboard-workflow-top"><span className="dashboard-workflow-icon"><Icon size={18} aria-hidden="true"/></span><ArrowRight size={16} aria-hidden="true"/></div><strong>{label}</strong><span>{page}</span></button>)}</div></div>
+  ]}/><section className="card demo-workflow project-workflow"><div className="viz-head"><div><div className="section-title">프로젝트 업무 흐름</div><p className="viz-sub">권장 업무 순서 · 현재 저장 또는 편집 중인 기록 기준 · 병행 수행 가능</p></div><DashboardAction label="나의 업무" onClick={()=>navigate("My Work")}/></div><div className="project-stage-grid">{WORK_STAGES.map((stage,i)=>{
+    const Icon=stageIcons[i],metric=metrics[stage.id];
+    return <div className="project-stage" key={stage.id}><button type="button" className="project-stage-main" onClick={()=>navigate(stage.pages[0])}><div className="project-stage-top"><span className="project-stage-icon"><Icon size={19} aria-hidden="true"/></span><span className="project-stage-number">{String(i+1).padStart(2,"0")}</span><ArrowRight size={16}/></div><strong>{stage.title}</strong><div className="project-stage-metric"><span>{metric.label}</span>{metric.value!==null&&<b>{metric.value}%</b>}</div>{metric.value!==null&&<div className="project-stage-meter" role="progressbar" aria-label={metric.label} aria-valuenow={metric.value} aria-valuemin={0} aria-valuemax={100}><i style={{width:metric.value+"%"}}/></div>}{metric.detail&&<small>{metric.detail}</small>}</button><div className="project-stage-links">{stage.pages.map(p=><button type="button" key={p} onClick={()=>navigate(p)}>{p}<ArrowRight size={12}/></button>)}{stage.id==="handover"&&<button type="button" onClick={()=>navigate("Project Control")}>이관 계획<ArrowRight size={12}/></button>}</div></div>;
+  })}</div><p className="viz-sub project-workflow-note">단계별 지표의 분모와 기준이 서로 다르며, 전체 사업 완료율 또는 실제 AI 성능을 의미하지 않습니다.</p></section>
   <div className="viz-dashboard">
     <div className="card viz-overview-card viz-index-card"><div className="viz-head"><div className="section-title">AI-Ready 진단 지수</div><DashboardAction label="진단 상세" onClick={()=>navigate("Data Assessment")}/></div><Gauge value={average(docs.map(d=>d.score))} unit="점" label="전체 평균" target={store.settings.target} detail={"목표 "+store.settings.target+"점 · 진단 완료 "+percent(analyzed,docs.length)+"%"}/></div>
     <div className="card viz-overview-card"><div className="viz-head"><div className="section-title">문서 활용등급</div></div><Donut items={GRADES.map((g,i)=>({label:g+" · "+GRADE_LABEL[g],value:docs.filter(d=>d.grade===g).length,color:GRADE_COLORS[i]}))} caption="전체 문서"/></div>

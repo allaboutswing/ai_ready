@@ -259,3 +259,32 @@
 .auth-muted{font-size:13px;line-height:1.6;color:#657c93;margin:0 0 12px}.auth-form{display:grid;gap:14px;max-width:480px;margin:22px 0 0}.auth-wide{max-width:none}.auth-field{display:grid;gap:8px;font-size:13px;font-weight:650;color:#244c73}.auth-field input,.auth-field select{width:100%;border:1px solid #cbd9e8;border-radius:8px;min-height:44px;padding:10px 12px;color:#153758;background:white;box-sizing:border-box;font-size:14px}
 .auth-password{position:relative}.auth-password input{padding-right:44px}.auth-password button{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;border:0;background:none;color:#527798;cursor:pointer}.auth-submit{width:100%;justify-content:center;min-height:43px;font-weight:650}.auth-card>.auth-submit{margin-top:10px}.auth-error,.auth-status{padding:10px 12px;border-radius:7px;background:#eff5fd;color:#225686;font-size:13px;line-height:1.5;margin:0}.auth-error{background:#fff1f0;color:#a62f2b}.auth-initial{margin-top:20px;padding:12px;background:#f1f6fc;border-radius:8px;color:#436480;font-size:13px;line-height:1.7}.auth-demo-note{font-size:12px;color:#5d7189;text-align:center;max-width:440px}.auth-session,.auth-user,.auth-identity{display:flex;align-items:center;gap:9px}.auth-session{flex-wrap:wrap}.auth-user{font-size:12px;color:#395c7b;white-space:nowrap}.auth-identity{padding:12px;border-radius:8px;background:#edf4fc;color:#225485}.auth-identity .badge{margin-left:auto}
 @media(max-width:760px){.auth-layout{grid-template-columns:1fr}.auth-brand{min-height:auto;padding:22px}.auth-welcome,.auth-foot{display:none}.auth-main{padding:20px;min-height:80vh}.auth-card{padding:24px}.auth-user{display:none}}
+
+/* Workflow-first shell: preserve page IDs, improve the activity sequence. */
+.workflow-sidebar{padding:19px 12px}
+.workflow-sidebar .brand{margin:3px 5px 21px;gap:8px;font-size:16px}
+.workflow-sidebar .brand-mark{flex-shrink:0}
+.workflow-sidebar .nav-group{font-size:11px;letter-spacing:.015em;margin:16px 0 5px 9px;color:#a9c7e5}
+.workflow-sidebar .work-nav{gap:9px;margin:2px 0;padding:8px 9px;min-height:44px}
+.workflow-sidebar .work-nav .dot{flex:0 0 6px}
+.work-nav-copy{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px;font-weight:650;line-height:1.3}
+.work-nav-copy small{font-size:10.5px;color:#a9c7e5;font-weight:400;line-height:1.35}
+.work-nav.active small{color:#e2efff}
+.work-guide{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 18px;background:#edf5fe;border:1px solid #c7ddf4;border-radius:12px;margin-bottom:20px}
+.work-guide-copy{min-width:0}.work-guide-stage{color:#306ca9;font-size:11px;font-weight:750;margin-bottom:4px}
+.work-guide-copy strong{color:#19477f;font-size:16px}.work-guide-copy p{font-size:13px;color:#324f70;margin:4px 0}.work-guide-copy small{font-size:12px;color:#526d89}
+.work-guide-actions{display:flex;gap:8px;flex-shrink:0}.work-guide-actions .btn{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;font-size:12px;max-width:180px;padding:9px 12px}.work-guide-actions .btn small{width:100%;font-size:10.5px;font-weight:500;text-align:center;overflow-wrap:anywhere}
+.project-workflow{margin-bottom:18px}.project-stage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.project-stage{display:flex;flex-direction:column;min-width:0;background:#f3f8fe;border:1px solid #c2d8ef;border-radius:12px;overflow:hidden}
+.project-stage-main{display:flex;flex-direction:column;gap:9px;align-items:stretch;flex:1;min-width:0;background:none;text-align:left;border:0;color:#19477f;padding:13px;cursor:pointer}
+.project-stage-main:hover{background:#e7f2ff}.project-stage-main:focus-visible,.project-stage-links button:focus-visible{outline:3px solid #74b2ee;outline-offset:-3px}
+.project-stage-top{display:flex;align-items:center;gap:8px;color:#376ca7}.project-stage-icon{display:grid;place-items:center;background:#dceafa;border-radius:8px;width:34px;height:34px}.project-stage-number{font-size:13px;font-weight:800;margin-right:auto}
+.project-stage-main strong{font-size:14px;line-height:1.4;word-break:keep-all}.project-stage-metric{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:#476687;line-height:1.4}.project-stage-metric b{font-size:16px;color:#19477f;white-space:nowrap}
+.project-stage-meter{height:5px;background:#deebf9;border-radius:12px;overflow:hidden}.project-stage-meter i{display:block;height:100%;background:#3679ba;border-radius:inherit}
+.project-stage-main small{font-size:11px;color:#526c86;line-height:1.4}.project-stage-links{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 10px;border-top:1px solid #dce8f5;background:#fff}
+.project-stage-links button{display:flex;align-items:center;gap:4px;border:1px solid #d2e2f2;border-radius:6px;background:white;color:#24578c;cursor:pointer;padding:5px 6px;font-size:10.5px;text-align:left}.project-stage-links button:hover{background:#eaf3fd}.project-workflow-note{margin:12px 0 0}
+.work-menu-toggle,.work-menu-backdrop{display:none}
+@media(max-width:1200px){.project-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px){.work-guide{align-items:stretch;flex-direction:column}.work-guide-actions{justify-content:space-between}.project-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.workflow-sidebar{display:none;position:fixed;width:min(280px,85vw);inset:0 auto 0 0;z-index:80;overflow:auto}.workflow-sidebar.menu-open{display:block}.work-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:7px}.work-menu-backdrop{display:block;position:fixed;inset:0;border:0;background:#102f5977;z-index:79}.app>.main{width:100%;margin-left:0;min-width:0}.topbar{gap:6px;padding:8px;flex-wrap:wrap;height:auto}.topbar .top-actions{flex-wrap:wrap}.content{padding:12px}.work-guide-actions{flex-wrap:wrap}.project-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.project-stage-grid{grid-template-columns:1fr}}
